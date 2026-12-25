@@ -43,10 +43,12 @@ function Constellation({
   activeId,
   onSelect,
   motionEnabled,
+  isLight,
 }: {
   activeId: string;
   onSelect: (id: string) => void;
   motionEnabled: boolean;
+  isLight: boolean;
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const pointer = useRef({ x: 0, y: 0 });
@@ -85,10 +87,18 @@ function Constellation({
           <Line
             key={`${a}-${b}`}
             points={[SKILL_CATEGORIES[a].position, SKILL_CATEGORIES[b].position]}
-            color={isHighlighted ? "#D98564" : "#EAE7E0"}
-            opacity={isHighlighted ? 0.65 : 0.14}
+            color={
+              isHighlighted
+                ? isLight
+                  ? "#1D4ED8"
+                  : "#D98564"
+                : isLight
+                  ? "#64748B"
+                  : "#EAE7E0"
+            }
+            opacity={isHighlighted ? 0.72 : isLight ? 0.25 : 0.14}
             transparent
-            lineWidth={isHighlighted ? 1.4 : 0.7}
+            lineWidth={isHighlighted ? 1.5 : 0.75}
           />
         );
       })}
@@ -96,6 +106,7 @@ function Constellation({
       {/* Category nodes */}
       {SKILL_CATEGORIES.map((category) => {
         const isActive = category.id === activeId;
+        const accentColor = isLight ? "#1D4ED8" : "#D98564";
         return (
           <group key={category.id} position={category.position}>
             <mesh
@@ -113,11 +124,11 @@ function Constellation({
             >
               <octahedronGeometry args={[0.18, 0]} />
               <meshStandardMaterial
-                color={isActive ? "#D98564" : "#EAE7E0"}
-                metalness={0.85}
-                roughness={0.22}
-                emissive={isActive ? "#D98564" : "#000000"}
-                emissiveIntensity={isActive ? 0.75 : 0}
+                color={isActive ? accentColor : isLight ? "#94A3B8" : "#EAE7E0"}
+                metalness={isLight ? 0.55 : 0.85}
+                roughness={0.24}
+                emissive={isActive ? accentColor : "#000000"}
+                emissiveIntensity={isActive ? (isLight ? 0.35 : 0.75) : 0}
               />
             </mesh>
 
@@ -126,7 +137,7 @@ function Constellation({
               <mesh rotation={[Math.PI / 2, 0, 0]}>
                 <ringGeometry args={[0.32, 0.35, 32]} />
                 <meshBasicMaterial
-                  color="#D98564"
+                  color={accentColor}
                   side={THREE.DoubleSide}
                   transparent
                   opacity={0.75}
@@ -142,9 +153,13 @@ function Constellation({
                   onSelect(category.id);
                 }}
                 className={`cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] backdrop-blur-sm transition-all ${
-                  isActive
-                    ? "border-[#D98564] bg-[#D98564]/25 text-[#EAE7E0] shadow-[0_0_16px_rgba(217,133,100,0.45)]"
-                    : "border-white/15 bg-[#080808]/80 text-[#A5A29D] hover:border-[#D98564]/60 hover:text-[#EAE7E0]"
+                  isLight
+                    ? isActive
+                      ? "border-[#1D4ED8] bg-[#1D4ED8] text-white shadow-[0_8px_20px_-6px_rgba(29,78,216,0.55)]"
+                      : "border-slate-900/15 bg-white/90 text-slate-700 hover:border-[#1D4ED8]/60 hover:text-[#1D4ED8]"
+                    : isActive
+                      ? "border-[#D98564] bg-[#D98564]/25 text-[#EAE7E0] shadow-[0_0_16px_rgba(217,133,100,0.45)]"
+                      : "border-white/15 bg-[#080808]/80 text-[#A5A29D] hover:border-[#D98564]/60 hover:text-[#EAE7E0]"
                 }`}
               >
                 {category.short}
@@ -161,11 +176,14 @@ export default function TechNetwork3D({
   activeId,
   onSelect,
   motionEnabled,
+  theme = "dark",
 }: {
   activeId: string;
   onSelect: (id: string) => void;
   motionEnabled: boolean;
+  theme?: "dark" | "light";
 }) {
+  const isLight = theme === "light";
   return (
     <SceneErrorBoundary>
       <Canvas
@@ -174,13 +192,22 @@ export default function TechNetwork3D({
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         style={{ background: "transparent" }}
       >
-        <ambientLight intensity={0.45} />
-        <directionalLight position={[4, 5, 5]} intensity={1.5} color="#EAE7E0" />
-        <pointLight position={[-4, -2, 2]} intensity={1.8} color="#D98564" />
+        <ambientLight intensity={isLight ? 0.7 : 0.45} />
+        <directionalLight
+          position={[4, 5, 5]}
+          intensity={1.5}
+          color={isLight ? "#FFFFFF" : "#EAE7E0"}
+        />
+        <pointLight
+          position={[-4, -2, 2]}
+          intensity={1.8}
+          color={isLight ? "#3B82F6" : "#D98564"}
+        />
         <Constellation
           activeId={activeId}
           onSelect={onSelect}
           motionEnabled={motionEnabled}
+          isLight={isLight}
         />
       </Canvas>
     </SceneErrorBoundary>

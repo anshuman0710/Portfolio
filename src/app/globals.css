@@ -2,7 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+:root,
+html[data-theme="dark"] {
   --bg-primary: #080808;
   --bg-secondary: #101010;
   --bg-surface: #151515;
@@ -11,6 +12,17 @@
   --accent-copper: #D98564;
   --border-hairline: rgba(255, 255, 255, 0.13);
   color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --bg-primary: #F2F6FB;
+  --bg-secondary: #E7EFF7;
+  --bg-surface: #FFFFFF;
+  --fg-primary: #0F172A;
+  --fg-secondary: #4A5B73;
+  --accent-copper: #1D4ED8;
+  --border-hairline: rgba(15, 23, 42, 0.11);
+  color-scheme: light;
 }
 
 @layer base {
@@ -26,6 +38,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    transition: background-color 0.35s ease, color 0.35s ease;
   }
 
   body {
@@ -34,11 +47,12 @@
     font-family: "Ranade", var(--font-inter), system-ui, -apple-system, sans-serif;
     overflow-x: clip;
     min-height: 100vh;
+    transition: background-color 0.35s ease, color 0.35s ease;
   }
 
   a:focus-visible,
   button:focus-visible {
-    outline: 1.5px solid #D98564;
+    outline: 1.5px solid var(--accent-copper);
     outline-offset: 3px;
   }
 }
@@ -49,7 +63,7 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #080808;
+  background: var(--bg-primary);
 }
 
 ::-webkit-scrollbar-thumb {
@@ -58,12 +72,21 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(217, 133, 100, 0.65);
+  background: var(--accent-copper);
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.18);
 }
 
 ::selection {
   background: rgba(217, 133, 100, 0.28);
   color: #EAE7E0;
+}
+
+html[data-theme="light"] ::selection {
+  background: rgba(29, 78, 216, 0.18);
+  color: #0F172A;
 }
 
 /* Subtle cinematic film grain */
@@ -74,6 +97,10 @@
   z-index: 60;
   opacity: 0.036;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+}
+
+html[data-theme="light"] .film-grain {
+  opacity: 0.022;
 }
 
 /* Editorial hairline glass surfaces */
@@ -96,14 +123,260 @@
   border: 1px solid rgba(255, 255, 255, 0.13);
 }
 
-.marquee-mask {
-  mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
-}
-
 /* Subtle horizontal rule helper */
 .section-rule {
   border-top: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+/* =========================================================================
+   LIGHT MODE — Airy Ice-Sky Paper · Midnight Ink · Royal Cobalt Blue Accent
+   Inspired by the crisp editorial light palette reference
+   ========================================================================= */
+html[data-theme="light"] body {
+  background:
+    radial-gradient(ellipse 90% 55% at 12% 8%, rgba(219, 234, 254, 0.68), transparent 60%),
+    radial-gradient(ellipse 75% 45% at 88% 12%, rgba(224, 242, 254, 0.6), transparent 60%),
+    #F2F6FB;
+  color: #0F172A;
+}
+
+html[data-theme="light"] .editorial-nav {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 12px 36px -14px rgba(15, 23, 42, 0.14);
+}
+
+html[data-theme="light"] .editorial-card {
+  background: linear-gradient(165deg, #FFFFFF 0%, #F9FBFE 100%);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 22px 55px -24px rgba(15, 23, 42, 0.12);
+}
+
+html[data-theme="light"] .editorial-pill {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0F172A;
+}
+
+html[data-theme="light"] .section-rule {
+  border-top-color: rgba(15, 23, 42, 0.09);
+}
+
+/* Primary & secondary section backgrounds */
+html[data-theme="light"] [class*="bg-[#080808]"] {
+  background-color: #F2F6FB !important;
+}
+
+html[data-theme="light"] [class*="bg-[#080808]/55"] {
+  background-color: rgba(255, 255, 255, 0.78) !important;
+}
+
+html[data-theme="light"] [class*="bg-[#080808]/98"] {
+  background-color: rgba(242, 246, 251, 0.98) !important;
+}
+
+html[data-theme="light"] [class*="bg-[#0C0C0D]"],
+html[data-theme="light"] [class*="bg-[#0D0D0D]"] {
+  background-color: #EBF1F8 !important;
+}
+
+html[data-theme="light"] [class*="bg-[#101010]"],
+html[data-theme="light"] [class*="bg-[#101011]"] {
+  background-color: #E4EDF7 !important;
+}
+
+html[data-theme="light"] [class*="bg-[#0D0D0E]"] {
+  background-color: #FFFFFF !important;
+}
+
+html[data-theme="light"] [class*="bg-[#121212]"],
+html[data-theme="light"] [class*="bg-[#141414]"],
+html[data-theme="light"] [class*="bg-[#141415]"],
+html[data-theme="light"] [class*="bg-[#151515]"],
+html[data-theme="light"] [class*="bg-[#1A1A1B]"] {
+  background-color: #FFFFFF !important;
+}
+
+/* Solid primary action pills turn deep midnight navy like the reference */
+html[data-theme="light"] [class*="bg-[#EAE7E0]"] {
+  background-color: #0F172A !important;
+}
+
+html[data-theme="light"] [class*="bg-[#EAE7E0]"]:hover {
+  background-color: #1D4ED8 !important;
+}
+
+/* Accent fill -> Royal Cobalt Blue */
+html[data-theme="light"] [class*="bg-[#D98564]"]:not([class*="bg-[#D98564]/"]) {
+  background-color: #1D4ED8 !important;
+}
+
+html[data-theme="light"] [class*="bg-[#D98564]/10"] {
+  background-color: rgba(29, 78, 216, 0.08) !important;
+}
+
+html[data-theme="light"] [class*="bg-[#D98564]/60"],
+html[data-theme="light"] [class*="bg-[#D98564]/70"] {
+  background-color: rgba(29, 78, 216, 0.65) !important;
+}
+
+html[data-theme="light"] [class*="bg-[#D98564]/[0.08]"] {
+  background-color: rgba(37, 99, 235, 0.08) !important;
+}
+
+/* Typography ink tokens */
+html[data-theme="light"] [class*="text-[#EAE7E0]"] {
+  color: #0F172A !important;
+}
+
+html[data-theme="light"] [class*="text-[#A5A29D]"] {
+  color: #4B5D75 !important;
+}
+
+html[data-theme="light"] [class*="text-[#D98564]"],
+html[data-theme="light"] [class*="text-[#E6A082]"] {
+  color: #1D4ED8 !important;
+}
+
+html[data-theme="light"] [class*="text-[#080808]"] {
+  color: #FFFFFF !important;
+}
+
+html[data-theme="light"] [class*="placeholder:text-[#666]"]::placeholder {
+  color: #7D8FA6 !important;
+}
+
+/* Keep white overlay badges legible over dark project artworks */
+html[data-theme="light"] .project-overlay-badge {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  color: #0F172A !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+/* Hairline borders & dividers */
+html[data-theme="light"] [class*="border-white/"] {
+  border-color: rgba(15, 23, 42, 0.11) !important;
+}
+
+html[data-theme="light"] [class*="divide-white/"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+html[data-theme="light"] [class*="border-[#D98564]"] {
+  border-color: rgba(29, 78, 216, 0.42) !important;
+}
+
+/* Keep hover state crisp on solid cards & buttons */
+html[data-theme="light"] .group:hover [class*="group-hover:text-white"] {
+  color: #0F172A !important;
+}
+
+html[data-theme="light"] [class*="hover:text-[#EAE7E0]"]:hover {
+  color: #0F172A !important;
+}
+
+html[data-theme="light"] [class*="hover:text-[#D98564]"]:hover {
+  color: #1D4ED8 !important;
+}
+
+html[data-theme="light"] [class*="hover:border-[#D98564]"]:hover {
+  border-color: #1D4ED8 !important;
+}
+
+html[data-theme="light"] [class*="hover:bg-[#101010]"]:hover {
+  background-color: rgba(255, 255, 255, 0.65) !important;
+}
+
+html[data-theme="light"] [class*="hover:bg-[#D98564]"]:hover {
+  background-color: #1D4ED8 !important;
+}
+
+html[data-theme="light"] [class*="hover:bg-[#EAE7E0]"]:hover {
+  background-color: #0F172A !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="light"] [class*="focus:border-[#D98564]"]:focus {
+  border-color: #1D4ED8 !important;
+}
+
+/* Light-mode spotlight inside project card */
+html[data-theme="light"] .bg-copper-spotlight {
+  background-image: radial-gradient(
+    520px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(29, 78, 216, 0.12),
+    transparent 52%
+  ) !important;
+}
+
+/* Hero portrait gallery frame & clean headline clearance in light mode */
+html[data-theme="light"] .hero-portrait-frame {
+  padding: 12px;
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 36px 90px -28px rgba(15, 23, 42, 0.22) !important;
+}
+
+html[data-theme="light"] .hero-portrait-frame img {
+  border-radius: 1.4rem;
+}
+
+html[data-theme="light"] .hero-img-dark {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-theme="light"] .hero-img-light {
+  opacity: 1;
+}
+
+html[data-theme="light"] .hero-portrait-scrim {
+  opacity: 0.22;
+}
+
+html[data-theme="light"] .hero-vignette {
+  background: radial-gradient(
+    ellipse 85% 75% at 50% 45%,
+    rgba(242, 246, 251, 0.08) 0%,
+    rgba(232, 241, 252, 0.52) 72%,
+    #F2F6FB 100%
+  ) !important;
+}
+
+html[data-theme="light"] .hero-title-wrap {
+  margin-top: 2rem !important;
+}
+
+html[data-theme="light"] .hero-title-wrap h1 {
+  filter: none !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="light"] .hero-spotlight {
+  background: radial-gradient(
+    640px circle at var(--hx, 50%) var(--hy, 40%),
+    rgba(37, 99, 235, 0.09),
+    transparent 56%
+  ) !important;
+}
+
+/* Contact card crisp light elevation */
+html[data-theme="light"] input,
+html[data-theme="light"] textarea {
+  background-color: #F4F7FB !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #0F172A !important;
+}
+
+html[data-theme="light"] input:focus,
+html[data-theme="light"] textarea:focus {
+  background-color: #FFFFFF !important;
+  border-color: #1D4ED8 !important;
+}
+
+/* Dashed flight path SVG line in contact */
+html[data-theme="light"] .contact-arc-path {
+  stroke: rgba(29, 78, 216, 0.36) !important;
 }
 
 /* Respect motion-off toggle and system reduced-motion */

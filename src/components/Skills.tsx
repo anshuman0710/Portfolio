@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { SKILL_CATEGORIES } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
+import { useTheme } from "@/components/ThemeProvider";
 
 const TechNetwork3D = dynamic(() => import("@/components/TechNetwork3D"), {
   ssr: false,
@@ -18,6 +19,7 @@ const TechNetwork3D = dynamic(() => import("@/components/TechNetwork3D"), {
 export function Skills() {
   const [activeId, setActiveId] = useState<string>(SKILL_CATEGORIES[0].id);
   const { motionEnabled } = useMotionPreference();
+  const { theme } = useTheme();
 
   const activeCategory =
     SKILL_CATEGORIES.find((c) => c.id === activeId) ?? SKILL_CATEGORIES[0];
@@ -56,6 +58,7 @@ export function Skills() {
               activeId={activeId}
               onSelect={setActiveId}
               motionEnabled={motionEnabled}
+              theme={theme}
             />
             <div className="pointer-events-none absolute bottom-4 left-5 right-5 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.2em] text-[#A5A29D]">
               <span>Interactive 3D Network</span>

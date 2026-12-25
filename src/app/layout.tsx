@@ -35,9 +35,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#080808",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#080808" },
+    { media: "(prefers-color-scheme: light)", color: "#F2F6FB" },
+  ],
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('portfolio-theme');var m=t==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',m);document.documentElement.style.colorScheme=m;}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -48,7 +52,9 @@ export default function RootLayout({
     <html
       lang="en"
       data-motion="on"
-      className={`${cormorant.variable} ${inter.variable} dark`}
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${cormorant.variable} ${inter.variable}`}
     >
       <head>
         <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
@@ -57,6 +63,7 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://api.fontshare.com/v2/css?f[]=ranade@300,400,500,700&display=swap"
         />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="bg-[#080808] text-[#EAE7E0] font-sans antialiased selection:bg-[#D98564]/30 selection:text-[#EAE7E0]">
         <div className="film-grain" aria-hidden="true" />

@@ -109,6 +109,7 @@ export function Footer() {
             preserveAspectRatio="none"
           >
             <path
+              className="contact-arc-path"
               d="M 10 46 Q 280 2, 500 28 T 990 14"
               stroke="rgba(217, 133, 100, 0.35)"
               strokeWidth="1.25"

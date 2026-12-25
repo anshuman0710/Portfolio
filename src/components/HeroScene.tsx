@@ -27,10 +27,12 @@ function LiquidSculpture({
   pointer,
   scrollRef,
   motionEnabled,
+  isLight,
 }: {
   pointer: React.MutableRefObject<{ x: number; y: number }>;
   scrollRef: React.MutableRefObject<number>;
   motionEnabled: boolean;
+  isLight: boolean;
 }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const ringRef = useRef<THREE.Mesh>(null);
@@ -89,26 +91,26 @@ function LiquidSculpture({
         <mesh ref={meshRef} castShadow receiveShadow>
           <torusKnotGeometry args={[1.65, 0.34, 180, 28, 2, 3]} />
           <meshPhysicalMaterial
-            color="#202022"
-            metalness={0.96}
-            roughness={0.14}
+            color={isLight ? "#DCE6F2" : "#202022"}
+            metalness={isLight ? 0.65 : 0.96}
+            roughness={isLight ? 0.24 : 0.14}
             clearcoat={1}
             clearcoatRoughness={0.08}
-            iridescence={0.25}
+            iridescence={isLight ? 0.15 : 0.25}
             iridescenceIOR={1.35}
-            envMapIntensity={1.6}
+            envMapIntensity={isLight ? 1.2 : 1.6}
           />
         </mesh>
 
-        {/* Razor-thin copper orbital ring */}
+        {/* Razor-thin accent orbital ring */}
         <mesh ref={ringRef} rotation={[1.1, 0.3, 0]}>
           <torusGeometry args={[2.65, 0.012, 16, 128]} />
           <meshStandardMaterial
-            color="#D98564"
-            metalness={0.9}
-            roughness={0.2}
-            emissive="#D98564"
-            emissiveIntensity={0.45}
+            color={isLight ? "#1D4ED8" : "#D98564"}
+            metalness={0.85}
+            roughness={0.22}
+            emissive={isLight ? "#2563EB" : "#D98564"}
+            emissiveIntensity={isLight ? 0.25 : 0.45}
           />
         </mesh>
       </group>
@@ -120,10 +122,12 @@ function AmbientParticles({
   count,
   pointer,
   motionEnabled,
+  isLight,
 }: {
   count: number;
   pointer: React.MutableRefObject<{ x: number; y: number }>;
   motionEnabled: boolean;
+  isLight: boolean;
 }) {
   const pointsRef = useRef<THREE.Points>(null);
 
@@ -162,10 +166,10 @@ function AmbientParticles({
         />
       </bufferGeometry>
       <pointsMaterial
-        color="#EAE7E0"
+        color={isLight ? "#2563EB" : "#EAE7E0"}
         size={0.022}
         transparent
-        opacity={0.42}
+        opacity={isLight ? 0.32 : 0.42}
         sizeAttenuation
         depthWrite={false}
       />
@@ -175,9 +179,12 @@ function AmbientParticles({
 
 export default function HeroScene({
   motionEnabled,
+  theme = "dark",
 }: {
   motionEnabled: boolean;
+  theme?: "dark" | "light";
 }) {
+  const isLight = theme === "light";
   const pointer = useRef({ x: 0, y: 0 });
   const scrollRef = useRef(0);
   const [particleCount, setParticleCount] = useState(220);
@@ -222,33 +229,37 @@ export default function HeroScene({
           }}
           style={{ background: "transparent" }}
         >
-          <ambientLight intensity={0.25} />
+          <ambientLight intensity={isLight ? 0.65 : 0.25} />
           <directionalLight
             position={[4, 4, 5]}
-            intensity={1.6}
-            color="#EAE7E0"
+            intensity={isLight ? 1.4 : 1.6}
+            color={isLight ? "#FFFFFF" : "#EAE7E0"}
           />
           <directionalLight
             position={[-5, -2, 3]}
-            intensity={2.2}
-            color="#D98564"
+            intensity={isLight ? 1.5 : 2.2}
+            color={isLight ? "#3B82F6" : "#D98564"}
           />
-          <pointLight position={[0, 3, -1]} intensity={1.8} color="#9BA8B4" />
+          <pointLight
+            position={[0, 3, -1]}
+            intensity={1.6}
+            color={isLight ? "#BAE6FD" : "#9BA8B4"}
+          />
 
           {/* Procedural studio lightformers — zero external HDR fetch */}
           <Environment resolution={256} frames={1}>
             <Lightformer
               form="ring"
               intensity={2.2}
-              color="#EAE7E0"
+              color={isLight ? "#FFFFFF" : "#EAE7E0"}
               position={[0, 6, 2]}
               rotation={[Math.PI / 2, 0, 0]}
               scale={10}
             />
             <Lightformer
               form="rect"
-              intensity={3.2}
-              color="#D98564"
+              intensity={isLight ? 2.4 : 3.2}
+              color={isLight ? "#60A5FA" : "#D98564"}
               position={[-6, 1, 2]}
               rotation={[0, Math.PI / 2, 0]}
               scale={[8, 3, 1]}
@@ -256,7 +267,7 @@ export default function HeroScene({
             <Lightformer
               form="rect"
               intensity={1.8}
-              color="#6E8CA0"
+              color={isLight ? "#CBD5E1" : "#6E8CA0"}
               position={[6, -1, 1]}
               rotation={[0, -Math.PI / 2, 0]}
               scale={[8, 3, 1]}
@@ -267,11 +278,13 @@ export default function HeroScene({
             pointer={pointer}
             scrollRef={scrollRef}
             motionEnabled={motionEnabled}
+            isLight={isLight}
           />
           <AmbientParticles
             count={particleCount}
             pointer={pointer}
             motionEnabled={motionEnabled}
+            isLight={isLight}
           />
         </Canvas>
       </div>

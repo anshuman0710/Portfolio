@@ -18,6 +18,7 @@ export const SITE_CONFIG = {
   linkedin: "https://linkedin.com/in/anshuman-mishra-33271a335",
   leetcode: "https://leetcode.com/anshuman0711",
   portraitSrc: "/images/hero-portrait.jpg",
+  portraitLightSrc: "/images/hero-portrait-light.jpg",
   portraitAlt: "Anshuman Mishra — Software Developer",
   resumeUrl:
     "https://drive.google.com/file/d/15vjL0j0_PCv89R5l4Xgnp5f2yVxFnBXS/view?usp=drivesdk",

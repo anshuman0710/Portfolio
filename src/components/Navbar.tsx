@@ -2,15 +2,18 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { NAV_LINKS, SITE_CONFIG } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
+import { useTheme } from "@/components/ThemeProvider";
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const { motionEnabled, toggleMotion } = useMotionPreference();
+  const { theme, toggleTheme } = useTheme();
+  const isLight = theme === "light";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 48);
@@ -105,14 +108,33 @@ export function Navbar() {
             })}
           </ul>
 
-          {/* Right Controls: Motion Toggle + CTA */}
+          {/* Right Controls: Theme Toggle + Motion Toggle + CTA */}
           <div className="flex shrink-0 items-center gap-2">
+            {/* Dark / Light Theme Pill */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${isLight ? "dark" : "light"} mode`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.13] bg-[#151515]/80 px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#EAE7E0] transition-colors hover:border-[#D98564]/55"
+            >
+              <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#D98564] text-[#080808]">
+                {isLight ? (
+                  <Sun className="h-2.5 w-2.5" />
+                ) : (
+                  <Moon className="h-2.5 w-2.5" />
+                )}
+              </span>
+              <span className="hidden sm:inline">
+                {isLight ? "Sky Light" : "Dark"}
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={toggleMotion}
               aria-pressed={motionEnabled}
               aria-label={`Toggle animations ${motionEnabled ? "off" : "on"}`}
-              className="hidden items-center gap-2 rounded-full border border-white/[0.13] bg-[#151515]/80 px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#A5A29D] transition-colors hover:border-[#D98564]/45 hover:text-[#EAE7E0] sm:inline-flex"
+              className="hidden items-center gap-2 rounded-full border border-white/[0.13] bg-[#151515]/80 px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#A5A29D] transition-colors hover:border-[#D98564]/45 hover:text-[#EAE7E0] xl:inline-flex"
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full transition-colors ${
@@ -182,7 +204,19 @@ export function Navbar() {
               ))}
             </ul>
 
-            <div className="space-y-4">
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="flex w-full items-center justify-between rounded-full border border-white/[0.14] bg-[#151515] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[#EAE7E0]"
+              >
+                <span>Theme</span>
+                <span className="inline-flex items-center gap-1.5 text-[#D98564]">
+                  {isLight ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+                  {isLight ? "Sky Light" : "Dark"}
+                </span>
+              </button>
+
               <button
                 type="button"
                 onClick={toggleMotion}

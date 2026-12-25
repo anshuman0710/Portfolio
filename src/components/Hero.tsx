@@ -6,6 +6,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
+import { useTheme } from "@/components/ThemeProvider";
 import { MagneticButton } from "@/components/MagneticButton";
 
 const HeroScene = dynamic(() => import("@/components/HeroScene"), {
@@ -15,6 +16,7 @@ const HeroScene = dynamic(() => import("@/components/HeroScene"), {
 export function Hero() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const { motionEnabled } = useMotionPreference();
+  const { theme } = useTheme();
   const [lightPos, setLightPos] = useState({ x: 50, y: 42 });
 
   const { scrollYProgress } = useScroll({
@@ -45,13 +47,15 @@ export function Hero() {
       className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#080808] px-5 pb-8 pt-24 sm:px-10 sm:pb-10 sm:pt-28 lg:px-14"
     >
       {/* Interactive Three.js Liquid-Chrome Sculpture & Particle Field behind portrait */}
-      <HeroScene motionEnabled={motionEnabled} />
+      <HeroScene motionEnabled={motionEnabled} theme={theme} />
 
-      {/* Mouse-responsive subtle copper studio glow */}
+      {/* Mouse-responsive subtle studio glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1] transition-opacity duration-500"
+        className="hero-spotlight pointer-events-none absolute inset-0 z-[1] transition-opacity duration-500"
         style={{
+          ["--hx" as string]: `${lightPos.x}%`,
+          ["--hy" as string]: `${lightPos.y}%`,
           background: `radial-gradient(640px circle at ${lightPos.x}% ${lightPos.y}%, rgba(217, 133, 100, 0.12), transparent 55%)`,
         }}
       />
@@ -59,7 +63,7 @@ export function Hero() {
       {/* Ambient deep vignette */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[2]"
+        className="hero-vignette pointer-events-none absolute inset-0 z-[2]"
         style={{
           background:
             "radial-gradient(ellipse 75% 70% at 50% 48%, rgba(8,8,8,0.18) 0%, rgba(8,8,8,0.68) 72%, #080808 100%)",
@@ -87,25 +91,33 @@ export function Hero() {
           initial={{ opacity: 0, scale: 0.94, y: 24 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 1.05, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-          className="relative aspect-[16/11] w-[min(88vw,700px)] overflow-hidden rounded-[2rem] border border-white/[0.12] bg-[#101010] shadow-[0_40px_120px_-20px_rgba(0,0,0,0.95)] sm:aspect-[16/10] sm:w-[min(74vw,760px)]"
+          className="hero-portrait-frame relative aspect-[16/11] w-[min(88vw,700px)] overflow-hidden rounded-[2rem] border border-white/[0.12] bg-[#101010] shadow-[0_40px_120px_-20px_rgba(0,0,0,0.95)] sm:aspect-[16/10] sm:w-[min(74vw,760px)]"
         >
-          <img
-            src={SITE_CONFIG.portraitSrc}
-            alt={SITE_CONFIG.portraitAlt}
-            fetchPriority="high"
-            className="h-full w-full object-cover object-[50%_18%]"
-          />
+          <div className="relative h-full w-full overflow-hidden rounded-[inherit]">
+            <img
+              src={SITE_CONFIG.portraitSrc}
+              alt={SITE_CONFIG.portraitAlt}
+              fetchPriority="high"
+              className="hero-img-dark h-full w-full object-cover object-[50%_18%] transition-opacity duration-500"
+            />
+            <img
+              src={SITE_CONFIG.portraitLightSrc}
+              alt={SITE_CONFIG.portraitAlt}
+              fetchPriority="high"
+              className="hero-img-light absolute inset-0 h-full w-full object-cover object-[50%_18%] opacity-0 transition-opacity duration-500"
+            />
+          </div>
           {/* Subtle atmospheric bottom & edge vignette blending portrait into #080808 */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
+            className="hero-portrait-scrim pointer-events-none absolute inset-0"
             style={{
               background:
                 "linear-gradient(to top, rgba(8,8,8,0.88) 0%, rgba(8,8,8,0.22) 34%, transparent 65%), radial-gradient(ellipse at 50% 35%, transparent 52%, rgba(8,8,8,0.68) 100%)",
             }}
           />
-          {/* Small copper corner coordinate marker */}
-          <div className="pointer-events-none absolute right-5 top-5 hidden items-center gap-2 font-mono text-[9px] uppercase tracking-[0.22em] text-[#EAE7E0]/70 sm:flex">
+          {/* Small corner coordinate marker */}
+          <div className="pointer-events-none absolute right-5 top-5 hidden items-center gap-2 rounded-full bg-black/35 px-3 py-1 font-mono text-[9px] uppercase tracking-[0.22em] text-white/85 backdrop-blur-md sm:flex">
             <span className="h-1.5 w-1.5 rounded-full bg-[#D98564]" />
             <span>{SITE_CONFIG.location}</span>
           </div>
@@ -114,7 +126,7 @@ export function Hero() {
         {/* Massive Editorial Serif Headline overlapping lower edge of portrait */}
         <motion.div
           style={motionEnabled ? { y: titleY, opacity: titleOpacity } : undefined}
-          className="relative z-20 -mt-16 flex flex-col items-center text-center sm:-mt-24 lg:-mt-28"
+          className="hero-title-wrap relative z-20 -mt-16 flex flex-col items-center text-center sm:-mt-24 lg:-mt-28"
         >
           <div className="overflow-hidden">
             <motion.h1

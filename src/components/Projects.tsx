@@ -102,7 +102,7 @@ function ProjectShowcaseRow({ project, onSelect, reversed = false }: TiltStagePr
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080808]/85 via-transparent to-transparent"
             />
-            <span className="editorial-pill absolute left-5 top-5 rounded-full px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.2em] text-[#EAE7E0]">
+            <span className="project-overlay-badge editorial-pill absolute left-5 top-5 rounded-full px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.2em] text-[#EAE7E0]">
               {project.index} · {project.category}
             </span>
           </div>

@@ -1,4 +1,5 @@
 import { MotionProvider } from "@/components/MotionProvider";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
@@ -15,9 +16,10 @@ import { Footer } from "@/components/Footer";
 
 export default function Home() {
   return (
-    <MotionProvider>
-      <SmoothScroll />
-      <Navbar />
+    <ThemeProvider>
+      <MotionProvider>
+        <SmoothScroll />
+        <Navbar />
 
       <main className="relative min-h-screen w-full bg-[#080808] text-[#EAE7E0]">
         {/* Editorial Hero with existing portrait & interactive 3D liquid-chrome sculpture */}
@@ -53,6 +55,7 @@ export default function Home() {
         {/* 08 / The Next Chapter — Contact & Closing */}
         <Footer />
       </main>
-    </MotionProvider>
+      </MotionProvider>
+    </ThemeProvider>
   );
 }

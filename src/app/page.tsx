@@ -1,6 +1,5 @@
 import { MotionProvider } from "@/components/MotionProvider";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { CustomCursor } from "@/components/CustomCursor";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { About } from "@/components/About";
@@ -18,7 +17,6 @@ export default function Home() {
   return (
     <MotionProvider>
       <SmoothScroll />
-      <CustomCursor />
       <Navbar />
 
       <main className="relative min-h-screen w-full bg-[#080808] text-[#EAE7E0]">

@@ -70,7 +70,6 @@ function ProjectShowcaseRow({ project, onSelect, reversed = false }: TiltStagePr
           onClick={() => onSelect(project)}
           role="button"
           tabIndex={0}
-          data-cursor="view"
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();

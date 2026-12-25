@@ -18,13 +18,13 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Anshuman Mishra — Software Developer & Backend Engineer",
+  title: "Anshuman Mishra — Software Developer & Backend Developer",
   description:
     "Portfolio of Anshuman Mishra, third-year B.Tech Information Technology student at NIT Jalandhar. Building scalable backend systems, real-time collaborative apps, and Generative AI products.",
   keywords: [
     "Anshuman Mishra",
     "Software Developer",
-    "Backend Engineer",
+    "Backend Developer",
     "Generative AI",
     "NIT Jalandhar",
     "CodeSync",

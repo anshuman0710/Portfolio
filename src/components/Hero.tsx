@@ -24,7 +24,7 @@ export function Hero() {
 
   const portraitY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
   const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 1.09]);
-  const titleY = useTransform(scrollYProgress, [0, 1], ["0%", "24%"]);
+  const titleY = useTransform(scrollYProgress, [0, 1], ["0%", "-12%"]);
   const titleOpacity = useTransform(scrollYProgress, [0, 0.72], [1, 0.12]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
@@ -80,7 +80,7 @@ export function Hero() {
       </motion.div>
 
       {/* Center Stage: Portrait + Overlapping Giant Serif Identity */}
-      <div className="relative z-10 mx-auto my-8 flex w-full max-w-7xl flex-1 flex-col items-center justify-center sm:my-4">
+      <div className="relative z-10 mx-auto my-10 flex w-full max-w-7xl flex-1 flex-col items-center justify-center sm:mb-14 sm:mt-6">
         {/* Existing User Portrait Frame (Untouched Real Photo!) */}
         <motion.div
           style={motionEnabled ? { y: portraitY, scale: portraitScale } : undefined}
@@ -179,7 +179,7 @@ export function Hero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.9, delay: 0.9 }}
-        className="relative z-20 mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 border-t border-white/[0.08] pt-5 font-mono text-[9.5px] uppercase tracking-[0.26em] text-[#A5A29D] sm:flex-row sm:text-[10px]"
+        className="relative z-20 mx-auto mt-6 flex w-full max-w-7xl flex-col items-center justify-between gap-2 border-t border-white/[0.08] pt-6 font-mono text-[9.5px] uppercase tracking-[0.26em] text-[#A5A29D] sm:mt-8 sm:flex-row sm:text-[10px]"
       >
         <a
           href="#about"

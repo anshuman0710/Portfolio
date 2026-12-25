@@ -3,7 +3,7 @@ export const SITE_CONFIG = {
   firstName: "Anshuman",
   lastName: "Mishra",
   initials: "AM",
-  roleLine: "SOFTWARE DEVELOPER · BACKEND ENGINEER · GENERATIVE AI ENTHUSIAST",
+  roleLine: "SOFTWARE DEVELOPER · BACKEND DEVELOPER · GENERATIVE AI ENTHUSIAST",
   heroTagline:
     "I build scalable systems, intelligent applications, and digital experiences.",
   heroInstitution: "B.TECH INFORMATION TECHNOLOGY",

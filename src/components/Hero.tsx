@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
@@ -15,9 +15,22 @@ const HeroScene = dynamic(() => import("@/components/HeroScene"), {
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const hasEndedRef = useRef(false);
   const { motionEnabled } = useMotionPreference();
   const { theme } = useTheme();
   const [lightPos, setLightPos] = useState({ x: 50, y: 42 });
+
+  // Play once in Dark Mode and stay parked on the first frame once ended
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (theme === "dark" && motionEnabled && !hasEndedRef.current) {
+      video.play().catch(() => {});
+    } else if (!hasEndedRef.current) {
+      video.pause();
+    }
+  }, [theme, motionEnabled]);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -43,7 +56,7 @@ export function Hero() {
       id="hero"
       ref={sectionRef}
       onMouseMove={handleMouseMove}
-      aria-label="Anshuman Mishra — Hero"
+      aria-label="Anshuman Mishra - Hero"
       className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#080808] px-5 pb-8 pt-24 sm:px-10 sm:pb-10 sm:pt-28 lg:px-14"
     >
       {/* Interactive Three.js Liquid-Chrome Sculpture & Particle Field behind portrait */}
@@ -94,10 +107,21 @@ export function Hero() {
           className="hero-portrait-frame relative aspect-[16/11] w-[min(88vw,700px)] overflow-hidden rounded-[2rem] border border-white/[0.12] bg-[#101010] shadow-[0_40px_120px_-20px_rgba(0,0,0,0.95)] sm:aspect-[16/10] sm:w-[min(74vw,760px)]"
         >
           <div className="relative h-full w-full overflow-hidden rounded-[inherit]">
-            <img
-              src={SITE_CONFIG.portraitSrc}
-              alt={SITE_CONFIG.portraitAlt}
-              fetchPriority="high"
+            <video
+              ref={videoRef}
+              src={SITE_CONFIG.portraitVideoSrc}
+              poster={SITE_CONFIG.portraitPosterDark}
+              autoPlay
+              muted
+              playsInline
+              preload="auto"
+              onEnded={(e) => {
+                hasEndedRef.current = true;
+                const video = e.currentTarget;
+                video.pause();
+                video.currentTime = 0;
+              }}
+              aria-label={SITE_CONFIG.portraitAlt}
               className="hero-img-dark h-full w-full object-cover object-[50%_18%] transition-opacity duration-500"
             />
             <img

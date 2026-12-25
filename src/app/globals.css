@@ -129,7 +129,7 @@ html[data-theme="light"] .film-grain {
 }
 
 /* =========================================================================
-   LIGHT MODE — Airy Ice-Sky Paper · Midnight Ink · Royal Cobalt Blue Accent
+   LIGHT MODE - Airy Ice-Sky Paper · Midnight Ink · Royal Cobalt Blue Accent
    Inspired by the crisp editorial light palette reference
    ========================================================================= */
 html[data-theme="light"] body {
@@ -317,7 +317,8 @@ html[data-theme="light"] .hero-portrait-frame {
   box-shadow: 0 36px 90px -28px rgba(15, 23, 42, 0.22) !important;
 }
 
-html[data-theme="light"] .hero-portrait-frame img {
+html[data-theme="light"] .hero-portrait-frame img,
+html[data-theme="light"] .hero-portrait-frame video {
   border-radius: 1.4rem;
 }
 
@@ -384,8 +385,92 @@ html[data-motion="off"] .animate-marquee {
   animation: none !important;
 }
 
+/* =========================================================================
+   SILKY THEME TRANSITION - View Transition Radial Reveal + Smooth Fallback
+   ========================================================================= */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition:
+    background-color 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    fill 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+  animation: theme-radial-reveal 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes theme-radial-reveal {
+  from {
+    clip-path: circle(0px at var(--theme-vt-x, 82%) var(--theme-vt-y, 42px));
+  }
+  to {
+    clip-path: circle(
+      var(--theme-vt-r, 150vmax) at var(--theme-vt-x, 82%) var(--theme-vt-y, 42px)
+    );
+  }
+}
+
+/* =========================================================================
+   REFINED EDITORIAL HOVER MICRO-INTERACTIONS
+   ========================================================================= */
+.editorial-card {
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.42s ease;
+}
+
+html[data-theme="dark"] .editorial-card:hover {
+  border-color: rgba(217, 133, 100, 0.32);
+  box-shadow: 0 24px 60px -22px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(217, 133, 100, 0.08);
+}
+
+html[data-theme="light"] .editorial-card:hover {
+  border-color: rgba(29, 78, 216, 0.28);
+  box-shadow: 0 28px 65px -24px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(29, 78, 216, 0.08);
+}
+
+.editorial-pill {
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+button,
+a {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee {
+    animation: none !important;
+  }
+  ::view-transition-new(root),
+  ::view-transition-old(root) {
     animation: none !important;
   }
   * {

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
+import { ArrowUpRight, Menu, Moon, Sparkles, Sun, X, ZapOff } from "lucide-react";
 import { NAV_LINKS, SITE_CONFIG } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
 import { useTheme } from "@/components/ThemeProvider";
@@ -108,42 +108,69 @@ export function Navbar() {
             })}
           </ul>
 
-          {/* Right Controls: Theme Toggle + Motion Toggle + CTA */}
+          {/* Right Controls: Icon-Only Theme Toggle + Motion Toggle + CTA */}
           <div className="flex shrink-0 items-center gap-2">
-            {/* Dark / Light Theme Pill */}
+            {/* Dark / Light Theme Icon Button */}
             <button
               type="button"
-              onClick={toggleTheme}
+              onClick={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                toggleTheme({
+                  x: rect.left + rect.width / 2,
+                  y: rect.top + rect.height / 2,
+                });
+              }}
+              title={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
               aria-label={`Switch to ${isLight ? "dark" : "light"} mode`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.13] bg-[#151515]/80 px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#EAE7E0] transition-colors hover:border-[#D98564]/55"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.13] bg-[#151515]/80 text-[#D98564] transition-all duration-300 hover:-translate-y-[1px] hover:border-[#D98564]/60 active:scale-[0.95]"
             >
-              <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#D98564] text-[#080808]">
-                {isLight ? (
-                  <Sun className="h-2.5 w-2.5" />
-                ) : (
-                  <Moon className="h-2.5 w-2.5" />
-                )}
-              </span>
-              <span className="hidden sm:inline">
-                {isLight ? "Sky Light" : "Dark"}
-              </span>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={theme}
+                  initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
+                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                  exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex items-center justify-center"
+                >
+                  {isLight ? (
+                    <Sun className="h-3.5 w-3.5" />
+                  ) : (
+                    <Moon className="h-3.5 w-3.5" />
+                  )}
+                </motion.span>
+              </AnimatePresence>
             </button>
 
+            {/* Motion On/Off Icon Button */}
             <button
               type="button"
               onClick={toggleMotion}
               aria-pressed={motionEnabled}
+              title={motionEnabled ? "Disable Motion" : "Enable Motion"}
               aria-label={`Toggle animations ${motionEnabled ? "off" : "on"}`}
-              className="hidden items-center gap-2 rounded-full border border-white/[0.13] bg-[#151515]/80 px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#A5A29D] transition-colors hover:border-[#D98564]/45 hover:text-[#EAE7E0] xl:inline-flex"
+              className={`hidden h-8 w-8 items-center justify-center rounded-full border bg-[#151515]/80 transition-all duration-300 hover:-translate-y-[1px] active:scale-[0.95] sm:flex ${
+                motionEnabled
+                  ? "border-[#D98564]/45 text-[#D98564] hover:border-[#D98564]"
+                  : "border-white/[0.13] text-[#A5A29D] hover:border-white/[0.28] hover:text-[#EAE7E0]"
+              }`}
             >
-              <span
-                className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                  motionEnabled
-                    ? "bg-[#D98564] shadow-[0_0_8px_#D98564]"
-                    : "bg-[#666]"
-                }`}
-              />
-              <span>Motion {motionEnabled ? "On" : "Off"}</span>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={motionEnabled ? "on" : "off"}
+                  initial={{ opacity: 0, scale: 0.6 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.6 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex items-center justify-center"
+                >
+                  {motionEnabled ? (
+                    <Sparkles className="h-3.5 w-3.5" />
+                  ) : (
+                    <ZapOff className="h-3.5 w-3.5" />
+                  )}
+                </motion.span>
+              </AnimatePresence>
             </button>
 
             <a
@@ -205,28 +232,42 @@ export function Navbar() {
             </ul>
 
             <div className="space-y-3">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="flex w-full items-center justify-between rounded-full border border-white/[0.14] bg-[#151515] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[#EAE7E0]"
-              >
-                <span>Theme</span>
-                <span className="inline-flex items-center gap-1.5 text-[#D98564]">
-                  {isLight ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-                  {isLight ? "Sky Light" : "Dark"}
-                </span>
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    toggleTheme({
+                      x: rect.left + rect.width / 2,
+                      y: rect.top + rect.height / 2,
+                    });
+                  }}
+                  title={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
+                  aria-label={`Switch to ${isLight ? "dark" : "light"} mode`}
+                  className="flex h-12 flex-1 items-center justify-center rounded-full border border-white/[0.14] bg-[#151515] text-[#D98564] transition-all duration-300 active:scale-[0.98]"
+                >
+                  {isLight ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </button>
 
-              <button
-                type="button"
-                onClick={toggleMotion}
-                className="flex w-full items-center justify-between rounded-full border border-white/[0.14] bg-[#151515] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[#EAE7E0]"
-              >
-                <span>Motion Preference</span>
-                <span className="text-[#D98564]">
-                  {motionEnabled ? "ON" : "OFF"}
-                </span>
-              </button>
+                <button
+                  type="button"
+                  onClick={toggleMotion}
+                  aria-pressed={motionEnabled}
+                  title={motionEnabled ? "Disable Motion" : "Enable Motion"}
+                  aria-label={`Toggle animations ${motionEnabled ? "off" : "on"}`}
+                  className={`flex h-12 flex-1 items-center justify-center rounded-full border bg-[#151515] transition-all duration-300 active:scale-[0.98] ${
+                    motionEnabled
+                      ? "border-[#D98564]/45 text-[#D98564]"
+                      : "border-white/[0.14] text-[#A5A29D]"
+                  }`}
+                >
+                  {motionEnabled ? (
+                    <Sparkles className="h-4 w-4" />
+                  ) : (
+                    <ZapOff className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
 
               <a
                 href="#contact"

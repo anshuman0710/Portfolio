@@ -3,7 +3,7 @@ export const SITE_CONFIG = {
   firstName: "Anshuman",
   lastName: "Mishra",
   initials: "AM",
-  roleLine: "SOFTWARE DEVELOPER · BACKEND DEVELOPER · GENERATIVE AI ENTHUSIAST",
+  roleLine: "SOFTWARE DEVELOPER · BACKEND DEVELOPER · GENERATIVE AI",
   heroTagline:
     "I build scalable systems, intelligent applications, and digital experiences.",
   heroInstitution: "B.TECH INFORMATION TECHNOLOGY",
@@ -17,9 +17,11 @@ export const SITE_CONFIG = {
   github: "https://github.com/anshuman0710",
   linkedin: "https://linkedin.com/in/anshuman-mishra-33271a335",
   leetcode: "https://leetcode.com/anshuman0711",
+  portraitVideoSrc: "/videos/hero-portrait.mp4?v=3",
+  portraitPosterDark: "/images/hero-poster-dark.jpg?v=3",
   portraitSrc: "/images/hero-portrait.jpg",
   portraitLightSrc: "/images/hero-portrait-light.jpg",
-  portraitAlt: "Anshuman Mishra — Software Developer",
+  portraitAlt: "Anshuman Mishra - Software Developer",
   resumeUrl:
     "https://drive.google.com/file/d/15vjL0j0_PCv89R5l4Xgnp5f2yVxFnBXS/view?usp=drivesdk",
 } as const;
@@ -29,6 +31,7 @@ export const NAV_LINKS = [
   { label: "About", href: "#about" },
   { label: "Experience", href: "#experience" },
   { label: "Education", href: "#education" },
+  { label: "Technologies", href: "#skills" },
   { label: "Contact", href: "#contact" },
 ] as const;
 
@@ -95,7 +98,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
     summary:
       "A real-time collaborative coding and technical interview platform supporting 10+ concurrent users, multi-user sessions, integrated chat, and host-controlled permissions.",
     problem:
-      "Technical interviews and pair-programming sessions frequently bounce between separate editors, chat windows, and execution environments — breaking focus and slowing down collaborative problem solving.",
+      "Technical interviews and pair-programming sessions frequently bounce between separate editors, chat windows, and execution environments - breaking focus and slowing down collaborative problem solving.",
     approach:
       "Built a unified room-based workspace using Socket.io and Monaco Editor with syntax highlighting, 4+ language support, session timers, and JWT-authenticated backend APIs backed by optimized MongoDB queries.",
     architecture: [
@@ -139,7 +142,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
     problem:
       "Navigating legal procedures, drafting formal petitions, and organizing civic grievance records can feel intimidating and opaque for everyday citizens seeking reliable help.",
     approach:
-      "Engineered a full-stack Next.js platform paired with Supabase, Firebase Auth, and Groq API — running a RAG pipeline with vector embeddings and semantic search over legal documents for accurate, low-latency responses.",
+      "Engineered a full-stack Next.js platform paired with Supabase, Firebase Auth, and Groq API - running a RAG pipeline with vector embeddings and semantic search over legal documents for accurate, low-latency responses.",
     architecture: [
       "Full-stack Next.js platform supporting petition creation, signing, and 3 role-based access control",
       "RAG pipeline leveraging vector embeddings and semantic search over legal documents",
@@ -266,7 +269,7 @@ export const ACHIEVEMENTS = [
   {
     index: "02",
     tag: "NATIONAL HACKATHON",
-    title: "HackMol 7.0 — Top 5",
+    title: "HackMol 7.0 - Top 5",
     description:
       "5th place among 300+ registered teams at the national-level hackathon hosted at NIT Jalandhar.",
   },
@@ -386,7 +389,7 @@ export const BEYOND_CODE = [
   {
     index: "01",
     title: "Problem Solving",
-    text: "Breaking ambiguous challenges into clean, composable logic — whether in algorithms or real-world products.",
+    text: "Breaking ambiguous challenges into clean, composable logic - whether in algorithms or real-world products.",
   },
   {
     index: "02",
@@ -396,7 +399,7 @@ export const BEYOND_CODE = [
   {
     index: "03",
     title: "Building Products",
-    text: "Shipping software people can actually touch, collaborate inside, and rely on — not just isolated prototypes.",
+    text: "Shipping software people can actually touch, collaborate inside, and rely on - not just isolated prototypes.",
   },
   {
     index: "04",

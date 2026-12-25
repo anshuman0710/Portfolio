@@ -66,13 +66,13 @@ export function Footer() {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const subject = name.trim()
-      ? `Hello from ${name.trim()} — Portfolio Inquiry`
-      : "Hello Anshuman — Portfolio Inquiry";
+      ? `Hello from ${name.trim()} - Portfolio Inquiry`
+      : "Hello Anshuman - Portfolio Inquiry";
 
     const lines = [
       message.trim() || "Hi Anshuman,",
       "",
-      name.trim() ? `— ${name.trim()}` : "",
+      name.trim() ? `- ${name.trim()}` : "",
       email.trim() ? `Email: ${email.trim()}` : "",
     ].filter((line, idx, arr) => !(line === "" && arr[idx - 1] === ""));
 

@@ -1,6 +1,7 @@
 import { MotionProvider } from "@/components/MotionProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { PageLoader } from "@/components/PageLoader";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { About } from "@/components/About";
@@ -18,6 +19,7 @@ export default function Home() {
   return (
     <ThemeProvider>
       <MotionProvider>
+        <PageLoader />
         <SmoothScroll />
         <Navbar />
 
@@ -28,31 +30,31 @@ export default function Home() {
         {/* 01 / The Person Behind The Code */}
         <About />
 
-        {/* Engineering Snapshot — animated horizontal statistics */}
+        {/* Engineering Snapshot - animated horizontal statistics */}
         <Snapshot />
 
-        {/* 02 / Projects — CodeSync (flagship), Kairo, CineMind */}
+        {/* 02 / Projects - CodeSync (flagship), Kairo, CineMind */}
         <Projects />
 
-        {/* 03 / Professional Experience — FlyRank AI & Cybernauts Society */}
+        {/* 03 / Professional Experience - FlyRank AI & Cybernauts Society */}
         <Experience />
 
-        {/* 04 / The Academic Journey — NIT Jalandhar */}
+        {/* 04 / The Academic Journey - NIT Jalandhar */}
         <Education />
 
         {/* 05 / Achievements */}
         <Achievements />
 
-        {/* 06 / Technologies — Interactive 3D Ecosystem */}
+        {/* 06 / Technologies - Interactive 3D Ecosystem */}
         <Skills />
 
-        {/* 07 / Still Becoming — Vertical Journey */}
+        {/* 07 / Still Becoming - Vertical Journey */}
         <Journey />
 
-        {/* Editorial Interlude — Beyond Code */}
+        {/* Editorial Interlude - Beyond Code */}
         <BeyondCode />
 
-        {/* 08 / The Next Chapter — Contact & Closing */}
+        {/* 08 / Contact - Contact & Closing */}
         <Footer />
       </main>
       </MotionProvider>

@@ -94,7 +94,7 @@ function ProjectShowcaseRow({ project, onSelect, reversed = false }: TiltStagePr
           <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#101010]">
             <img
               src={project.image}
-              alt={`${project.title} — ${project.headline}`}
+              alt={`${project.title} - ${project.headline}`}
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
             />
@@ -128,7 +128,7 @@ function ProjectShowcaseRow({ project, onSelect, reversed = false }: TiltStagePr
           </div>
 
           <h3 className="mt-4 font-serif text-[clamp(2.2rem,4.4vw,3.9rem)] font-light leading-[1.02] tracking-[-0.025em] text-[#EAE7E0]">
-            {project.title} —{" "}
+            {project.title} -{" "}
             <span className="italic text-[#A5A29D] transition-colors group-hover:text-[#EAE7E0]">
               {project.headline}
             </span>
@@ -281,7 +281,7 @@ export function Projects() {
                 >
                   {selected.title}{" "}
                   <span className="italic text-[#A5A29D]">
-                    — {selected.headline}
+                    - {selected.headline}
                   </span>
                 </h3>
                 <p className="mt-5 max-w-2xl text-base font-light leading-relaxed text-[#A5A29D]">

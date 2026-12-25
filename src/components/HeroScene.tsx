@@ -246,7 +246,7 @@ export default function HeroScene({
             color={isLight ? "#BAE6FD" : "#9BA8B4"}
           />
 
-          {/* Procedural studio lightformers — zero external HDR fetch */}
+          {/* Procedural studio lightformers - zero external HDR fetch */}
           <Environment resolution={256} frames={1}>
             <Lightformer
               form="ring"

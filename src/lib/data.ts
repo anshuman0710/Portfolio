@@ -82,6 +82,7 @@ export interface ProjectCaseStudy {
   stack: string[];
   githubUrl: string;
   githubLabel: string;
+  liveUrl?: string;
   image?: string;
   flagship?: boolean;
 }
@@ -126,6 +127,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
     ],
     githubUrl: "https://github.com/anshuman0710/CodeSync",
     githubLabel: "View Source on GitHub",
+    liveUrl: "https://codesync.anshumanmishra.me",
     image: "/images/project-velox.jpg",
     flagship: true,
   },
@@ -165,6 +167,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
     ],
     githubUrl: "https://github.com/anshuman0710",
     githubLabel: "Explore GitHub Profile",
+    liveUrl: "https://kairo.anshumanmishra.me",
     image: "/images/project-nocturne.jpg",
   },
   {

@@ -154,20 +154,27 @@ function ProjectShowcaseRow({ project, onSelect, reversed = false }: TiltStagePr
 
           {/* Actions */}
           <div className="mt-7 flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={() => onSelect(project)}
-              className="group/btn inline-flex items-center gap-2 rounded-full bg-[#EAE7E0] px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#080808] transition-colors hover:bg-[#D98564]"
-            >
-              <span>Live Link</span>
-              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
-            </button>
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="group/btn inline-flex items-center gap-2 rounded-full bg-[#EAE7E0] px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#080808] transition-colors hover:bg-[#D98564]"
+              >
+                <span>Live Link</span>
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
+              </a>
+            )}
 
             <a
               href={project.githubUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#A5A29D] transition-colors hover:text-[#D98564]"
+              className={
+                project.liveUrl
+                  ? "inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#A5A29D] transition-colors hover:text-[#D98564]"
+                  : "group/btn inline-flex items-center gap-2 rounded-full bg-[#EAE7E0] px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#080808] transition-colors hover:bg-[#D98564]"
+              }
             >
               <GithubIcon />
               <span>GitHub</span>
@@ -369,16 +376,30 @@ export function Projects() {
                   ))}
                 </div>
 
-                <a
-                  href={selected.githubUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#D98564] px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#080808] transition-colors hover:bg-[#EAE7E0]"
-                >
-                  <GithubIcon />
-                  <span>{selected.githubLabel}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
+                <div className="flex shrink-0 flex-wrap items-center gap-3">
+                  {selected.liveUrl && (
+                    <a
+                      href={selected.liveUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/[0.18] px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#EAE7E0] transition-colors hover:border-[#D98564] hover:text-[#D98564]"
+                    >
+                      <span>Live Link</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+
+                  <a
+                    href={selected.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#D98564] px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#080808] transition-colors hover:bg-[#EAE7E0]"
+                  >
+                    <GithubIcon />
+                    <span>{selected.githubLabel}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                </div>
               </div>
             </motion.div>
           </motion.div>

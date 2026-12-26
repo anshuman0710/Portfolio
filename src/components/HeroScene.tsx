@@ -87,9 +87,9 @@ function LiquidSculpture({
       floatIntensity={motionEnabled ? 0.32 : 0}
     >
       <group scale={1.12} position={[0, 0.05, -0.6]}>
-        {/* Primary liquid chrome twisted torus knot */}
+        {/* Primary liquid chrome twisted torus knot (optimized tessellation) */}
         <mesh ref={meshRef} castShadow receiveShadow>
-          <torusKnotGeometry args={[1.65, 0.34, 180, 28, 2, 3]} />
+          <torusKnotGeometry args={[1.65, 0.34, 128, 22, 2, 3]} />
           <meshPhysicalMaterial
             color={isLight ? "#DCE6F2" : "#202022"}
             metalness={isLight ? 0.65 : 0.96}
@@ -185,13 +185,26 @@ export default function HeroScene({
   theme?: "dark" | "light";
 }) {
   const isLight = theme === "light";
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const pointer = useRef({ x: 0, y: 0 });
   const scrollRef = useRef(0);
-  const [particleCount, setParticleCount] = useState(220);
+  const [particleCount, setParticleCount] = useState(180);
+  const [inView, setInView] = useState(true);
 
   useEffect(() => {
     const isMobile = window.innerWidth < 768;
-    setParticleCount(isMobile ? 90 : 220);
+    setParticleCount(isMobile ? 70 : 180);
+
+    // Pause WebGL render loop automatically when Hero scrolls off-screen
+    const el = wrapperRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (el && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        ([entry]) => setInView(entry.isIntersecting),
+        { threshold: 0.01 }
+      );
+      observer.observe(el);
+    }
 
     const onMove = (e: MouseEvent) => {
       pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -208,6 +221,7 @@ export default function HeroScene({
     window.addEventListener("mousemove", onMove, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      observer?.disconnect();
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("scroll", onScroll);
     };
@@ -216,11 +230,14 @@ export default function HeroScene({
   return (
     <CanvasErrorBoundary>
       <div
+        ref={wrapperRef}
         className="pointer-events-none absolute inset-0 z-0"
         aria-hidden="true"
       >
         <Canvas
-          dpr={[1, 1.75]}
+          frameloop={inView && motionEnabled ? "always" : "demand"}
+          dpr={[1, 1.5]}
+          performance={{ min: 0.5 }}
           camera={{ position: [0, 0, 6.2], fov: 42 }}
           gl={{
             antialias: true,

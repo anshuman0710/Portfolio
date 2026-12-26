@@ -23,8 +23,8 @@ const config: Config = {
       },
       fontFamily: {
         serif: ["var(--font-serif)", "Georgia", "serif"],
-        sans: ['"Ranade"', "var(--font-inter)", "system-ui", "-apple-system", "sans-serif"],
-        mono: ['"Ranade"', "var(--font-inter)", "system-ui", "-apple-system", "sans-serif"],
+        sans: ["var(--font-geist)", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["var(--font-geist)", "system-ui", "-apple-system", "sans-serif"],
       },
       backgroundImage: {
         "copper-spotlight":

@@ -17,9 +17,7 @@ export const SITE_CONFIG = {
   github: "https://github.com/anshuman0710",
   linkedin: "https://linkedin.com/in/anshuman-mishra-33271a335",
   leetcode: "https://leetcode.com/anshuman0711",
-  portraitVideoSrc: "/videos/hero-portrait.mp4?v=3",
-  portraitPosterDark: "/images/hero-poster-dark.jpg?v=3",
-  portraitSrc: "/images/hero-portrait.jpg",
+  portraitSrc: "/images/hero-portrait.jpg?v=2",
   portraitLightSrc: "/images/hero-portrait-light.jpg",
   portraitAlt: "Anshuman Mishra - Software Developer",
   resumeUrl:
@@ -27,8 +25,8 @@ export const SITE_CONFIG = {
 } as const;
 
 export const NAV_LINKS = [
-  { label: "Work", href: "#work" },
   { label: "About", href: "#about" },
+  { label: "Project", href: "#work" },
   { label: "Experience", href: "#experience" },
   { label: "Education", href: "#education" },
   { label: "Technologies", href: "#skills" },

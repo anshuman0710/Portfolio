@@ -2,37 +2,27 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useMotionPreference } from "@/components/MotionProvider";
 
-gsap.registerPlugin(ScrollTrigger);
-
+/**
+ * Lightweight native-RAF Lenis smooth scroll.
+ * Removed unused GSAP/ScrollTrigger ticker overhead (~70 kB JS saved).
+ */
 export function SmoothScroll() {
   const { motionEnabled } = useMotionPreference();
 
   useEffect(() => {
-    if (!motionEnabled) {
-      ScrollTrigger.refresh();
-      return;
-    }
+    if (!motionEnabled) return;
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      autoRaf: true,
+      lerp: 0.1,
       smoothWheel: true,
-      wheelMultiplier: 0.92,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 1.0,
+      touchMultiplier: 1.2,
       syncTouch: false,
+      anchors: false,
     });
-
-    // Keep GSAP ScrollTrigger tightly synchronized with Lenis
-    lenis.on("scroll", ScrollTrigger.update);
-
-    const tickerFn = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(tickerFn);
-    gsap.ticker.lagSmoothing(0);
 
     const handleAnchorClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
@@ -48,7 +38,7 @@ export function SmoothScroll() {
       event.preventDefault();
       lenis.scrollTo(section as HTMLElement, {
         offset: -32,
-        duration: 1.25,
+        duration: 1.05,
         easing: (t) => 1 - Math.pow(1 - t, 4),
       });
     };
@@ -57,7 +47,6 @@ export function SmoothScroll() {
 
     return () => {
       document.removeEventListener("click", handleAnchorClick);
-      gsap.ticker.remove(tickerFn);
       lenis.destroy();
     };
   }, [motionEnabled]);

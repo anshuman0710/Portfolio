@@ -63,7 +63,7 @@ export function Navbar() {
       >
         <nav
           aria-label="Primary navigation"
-          className={`flex w-full max-w-6xl items-center justify-between gap-3 rounded-full px-3.5 py-2 transition-all duration-500 sm:px-5 ${
+          className={`flex w-full max-w-6xl transform-gpu items-center justify-between gap-3 rounded-full px-3.5 py-2 transition-all duration-500 sm:px-5 ${
             scrolled
               ? "editorial-nav shadow-[0_18px_50px_rgba(0,0,0,0.65)]"
               : "border border-white/[0.11] bg-[#080808]/55 backdrop-blur-xl"

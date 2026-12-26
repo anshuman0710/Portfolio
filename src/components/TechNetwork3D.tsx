@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Component, useMemo, useRef } from "react";
+import React, { Component, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Html, Line } from "@react-three/drei";
 import * as THREE from "three";
@@ -184,32 +184,53 @@ export default function TechNetwork3D({
   theme?: "dark" | "light";
 }) {
   const isLight = theme === "light";
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "120px 0px", threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <SceneErrorBoundary>
-      <Canvas
-        dpr={[1, 1.5]}
-        camera={{ position: [0, 0, 6.2], fov: 42 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-        style={{ background: "transparent" }}
-      >
-        <ambientLight intensity={isLight ? 0.7 : 0.45} />
-        <directionalLight
-          position={[4, 5, 5]}
-          intensity={1.5}
-          color={isLight ? "#FFFFFF" : "#EAE7E0"}
-        />
-        <pointLight
-          position={[-4, -2, 2]}
-          intensity={1.8}
-          color={isLight ? "#3B82F6" : "#D98564"}
-        />
-        <Constellation
-          activeId={activeId}
-          onSelect={onSelect}
-          motionEnabled={motionEnabled}
-          isLight={isLight}
-        />
-      </Canvas>
+      <div ref={wrapperRef} className="h-full w-full">
+        <Canvas
+          frameloop={inView && motionEnabled ? "always" : "demand"}
+          dpr={[1, 1.5]}
+          performance={{ min: 0.5 }}
+          camera={{ position: [0, 0, 6.2], fov: 42 }}
+          gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+          style={{ background: "transparent" }}
+        >
+          <ambientLight intensity={isLight ? 0.7 : 0.45} />
+          <directionalLight
+            position={[4, 5, 5]}
+            intensity={1.5}
+            color={isLight ? "#FFFFFF" : "#EAE7E0"}
+          />
+          <pointLight
+            position={[-4, -2, 2]}
+            intensity={1.8}
+            color={isLight ? "#3B82F6" : "#D98564"}
+          />
+          <Constellation
+            activeId={activeId}
+            onSelect={onSelect}
+            motionEnabled={motionEnabled}
+            isLight={isLight}
+          />
+        </Canvas>
+      </div>
     </SceneErrorBoundary>
   );
 }

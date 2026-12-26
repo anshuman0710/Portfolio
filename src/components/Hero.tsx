@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
@@ -15,22 +15,9 @@ const HeroScene = dynamic(() => import("@/components/HeroScene"), {
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const hasEndedRef = useRef(false);
+  const glowRef = useRef<HTMLDivElement | null>(null);
   const { motionEnabled } = useMotionPreference();
   const { theme } = useTheme();
-  const [lightPos, setLightPos] = useState({ x: 50, y: 42 });
-
-  // Play once in Dark Mode and stay parked on the first frame once ended
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (theme === "dark" && motionEnabled && !hasEndedRef.current) {
-      video.play().catch(() => {});
-    } else if (!hasEndedRef.current) {
-      video.pause();
-    }
-  }, [theme, motionEnabled]);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -42,14 +29,18 @@ export function Hero() {
   const titleY = useTransform(scrollYProgress, [0, 1], ["0%", "-12%"]);
   const titleOpacity = useTransform(scrollYProgress, [0, 0.72], [1, 0.12]);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (!motionEnabled) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    setLightPos({
-      x: ((e.clientX - rect.left) / rect.width) * 100,
-      y: ((e.clientY - rect.top) / rect.height) * 100,
-    });
-  };
+  // Direct CSS variable update avoids 60-120 React re-renders per second on mousemove
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLElement>) => {
+      if (!motionEnabled || !glowRef.current) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      glowRef.current.style.setProperty("--hx", `${x}%`);
+      glowRef.current.style.setProperty("--hy", `${y}%`);
+    },
+    [motionEnabled]
+  );
 
   return (
     <section
@@ -62,14 +53,16 @@ export function Hero() {
       {/* Interactive Three.js Liquid-Chrome Sculpture & Particle Field behind portrait */}
       <HeroScene motionEnabled={motionEnabled} theme={theme} />
 
-      {/* Mouse-responsive subtle studio glow */}
+      {/* Mouse-responsive subtle studio glow (zero re-renders via CSS vars) */}
       <div
+        ref={glowRef}
         aria-hidden="true"
         className="hero-spotlight pointer-events-none absolute inset-0 z-[1] transition-opacity duration-500"
         style={{
-          ["--hx" as string]: `${lightPos.x}%`,
-          ["--hy" as string]: `${lightPos.y}%`,
-          background: `radial-gradient(640px circle at ${lightPos.x}% ${lightPos.y}%, rgba(217, 133, 100, 0.12), transparent 55%)`,
+          ["--hx" as string]: "50%",
+          ["--hy" as string]: "42%",
+          background:
+            "radial-gradient(640px circle at var(--hx, 50%) var(--hy, 42%), rgba(217, 133, 100, 0.12), transparent 55%)",
         }}
       />
 
@@ -104,30 +97,21 @@ export function Hero() {
           initial={{ opacity: 0, scale: 0.94, y: 24 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 1.05, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-          className="hero-portrait-frame relative aspect-[16/11] w-[min(88vw,700px)] overflow-hidden rounded-[2rem] border border-white/[0.12] bg-[#101010] shadow-[0_40px_120px_-20px_rgba(0,0,0,0.95)] sm:aspect-[16/10] sm:w-[min(74vw,760px)]"
+          className="hero-portrait-frame relative aspect-[16/11] w-[min(88vw,700px)] overflow-hidden rounded-[2rem] border border-white/[0.12] bg-[#101010] shadow-[0_40px_120px_-20px_rgba(0,0,0,0.95)] will-change-transform sm:aspect-[16/10] sm:w-[min(74vw,760px)]"
         >
           <div className="relative h-full w-full overflow-hidden rounded-[inherit]">
-            <video
-              ref={videoRef}
-              src={SITE_CONFIG.portraitVideoSrc}
-              poster={SITE_CONFIG.portraitPosterDark}
-              autoPlay
-              muted
-              playsInline
-              preload="auto"
-              onEnded={(e) => {
-                hasEndedRef.current = true;
-                const video = e.currentTarget;
-                video.pause();
-                video.currentTime = 0;
-              }}
-              aria-label={SITE_CONFIG.portraitAlt}
+            <img
+              src={SITE_CONFIG.portraitSrc}
+              alt={SITE_CONFIG.portraitAlt}
+              fetchPriority="high"
+              decoding="async"
               className="hero-img-dark h-full w-full object-cover object-[50%_18%] transition-opacity duration-500"
             />
             <img
               src={SITE_CONFIG.portraitLightSrc}
               alt={SITE_CONFIG.portraitAlt}
-              fetchPriority="high"
+              fetchPriority="low"
+              decoding="async"
               className="hero-img-light absolute inset-0 h-full w-full object-cover object-[50%_18%] opacity-0 transition-opacity duration-500"
             />
           </div>
@@ -150,7 +134,7 @@ export function Hero() {
         {/* Massive Editorial Serif Headline overlapping lower edge of portrait */}
         <motion.div
           style={motionEnabled ? { y: titleY, opacity: titleOpacity } : undefined}
-          className="hero-title-wrap relative z-20 -mt-16 flex flex-col items-center text-center sm:-mt-24 lg:-mt-28"
+          className="hero-title-wrap relative z-20 -mt-16 flex flex-col items-center text-center will-change-transform sm:-mt-24 lg:-mt-28"
         >
           <div className="overflow-hidden">
             <motion.h1

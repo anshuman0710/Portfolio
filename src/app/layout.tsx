@@ -109,7 +109,7 @@ const PERSON_JSON_LD = {
   sameAs: [
     "https://github.com/anshuman0710",
     "https://linkedin.com/in/anshuman-mishra-33271a335",
-    "https://leetcode.com/anshuman0711",
+    "https://leetcode.com/u/anshuman_0711/",
   ],
 };
 

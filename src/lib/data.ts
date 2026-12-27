@@ -16,7 +16,7 @@ export const SITE_CONFIG = {
   email: "mishra123anshuman@gmail.com",
   github: "https://github.com/anshuman0710",
   linkedin: "https://linkedin.com/in/anshuman-mishra-33271a335",
-  leetcode: "https://leetcode.com/anshuman0711",
+  leetcode: "https://leetcode.com/u/anshuman_0711/",
   portraitSrc: "/images/hero-portrait.jpg",
   portraitLightSrc: "/images/hero-portrait-light.jpg",
   portraitAlt: "Anshuman Mishra - Software Developer",

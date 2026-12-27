@@ -1,186 +1,135 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
 import { PROJECTS, ProjectCaseStudy } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
 
-function GithubIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+function GithubIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      fill="currentColor"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
       className={className}
     >
-      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+      <path d="M9 18c-4.51 2-5-2-7-2" />
     </svg>
   );
 }
 
-interface TiltStageProps {
+interface ProjectRowProps {
   project: ProjectCaseStudy;
-  onSelect: (project: ProjectCaseStudy) => void;
+  onSelect: (project: ProjectCaseStudy, trigger: HTMLElement | null) => void;
   reversed?: boolean;
 }
 
-function ProjectShowcaseRow({ project, onSelect, reversed = false }: TiltStageProps) {
-  const cardRef = useRef<HTMLDivElement | null>(null);
+function ProjectRow({ project, onSelect, reversed = false }: ProjectRowProps) {
   const { motionEnabled } = useMotionPreference();
-  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
-
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      if (!motionEnabled || !cardRef.current) return;
-      const rect = cardRef.current.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width;
-      const y = (e.clientY - rect.top) / rect.height;
-      setTilt({
-        rotateX: (0.5 - y) * 6,
-        rotateY: (x - 0.5) * 7,
-      });
-      cardRef.current.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
-      cardRef.current.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
-    },
-    [motionEnabled]
-  );
-
-  const handleMouseLeave = useCallback(() => {
-    setTilt({ rotateX: 0, rotateY: 0 });
-  }, []);
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 40 }}
+      initial={motionEnabled ? { opacity: 0, y: 14 } : false}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.16 }}
-      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-      className="group grid grid-cols-1 items-center gap-8 border-t border-white/[0.11] py-16 lg:grid-cols-12 lg:gap-12 lg:py-24"
+      transition={{ duration: 0.48, ease: EASE }}
+      className="group grid grid-cols-1 items-center gap-8 border-t border-hairline py-12 lg:grid-cols-12 lg:gap-12 lg:py-16"
     >
-      {/* Visual 3D Stage */}
-      <div
-        className={reversed ? "lg:order-2 lg:col-span-7" : "lg:col-span-7"}
-        style={{ perspective: "1200px" }}
-      >
-        <motion.div
-          ref={cardRef}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
-          onClick={() => onSelect(project)}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              onSelect(project);
-            }
-          }}
-          aria-label={`Open ${project.title} details`}
-          animate={
-            motionEnabled
-              ? { rotateX: tilt.rotateX, rotateY: tilt.rotateY }
-              : undefined
-          }
-          transition={{ type: "spring", stiffness: 220, damping: 22, mass: 0.5 }}
-          className="editorial-card relative cursor-pointer overflow-hidden rounded-[1.5rem] transition-colors duration-500 hover:border-[#D98564]/45"
+      {/* Visual Stage - real screenshots for CodeSync & Kairo, abstract art for CineMind */}
+      <div className={reversed ? "lg:order-2 lg:col-span-7" : "lg:col-span-7"}>
+        <button
+          type="button"
+          onClick={(e) => onSelect(project, e.currentTarget)}
+          aria-label={`Inspect ${project.title} case study`}
+          className="ds-card block w-full overflow-hidden p-2 text-left"
         >
-          {/* Ambient copper spotlight on hover */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-copper-spotlight"
-          />
-
-          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#101010]">
+          <div className="ds-media-frame relative aspect-[16/10] w-full">
             <img
               src={project.image}
               alt={`${project.title} - ${project.headline}`}
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+              className={`h-full w-full object-cover transition-transform duration-base ease-editorial group-hover:scale-[1.02] ${
+                project.id === "cinemind" ? "object-center" : "object-top"
+              }`}
             />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080808]/85 via-transparent to-transparent"
-            />
-            <span className="project-overlay-badge editorial-pill absolute left-5 top-5 rounded-full px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.2em] text-[#EAE7E0]">
-              {project.index} · {project.category}
-            </span>
           </div>
-        </motion.div>
+        </button>
       </div>
 
       {/* Editorial Copy */}
       <div
-        className={`flex flex-col justify-between ${
+        className={`flex flex-col ${
           reversed ? "lg:order-1 lg:col-span-5" : "lg:col-span-5"
         }`}
       >
-        <div>
-          <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.26em] text-[#D98564]">
-            <span>{project.index}</span>
-            <span className="h-[1px] w-6 bg-[#D98564]/60" />
-            <span>{project.category}</span>
-            {project.flagship && (
-              <span className="rounded-full border border-[#D98564]/40 bg-[#D98564]/10 px-2.5 py-0.5 text-[9px] text-[#E6A082]">
-                Flagship
-              </span>
-            )}
-          </div>
-
-          <h3 className="mt-4 font-serif text-[clamp(2.2rem,4.4vw,3.9rem)] font-light leading-[1.02] tracking-[-0.025em] text-[#EAE7E0]">
-            {project.title} -{" "}
-            <span className="italic text-[#A5A29D] transition-colors group-hover:text-[#EAE7E0]">
-              {project.headline}
-            </span>
-          </h3>
-
-          <p className="mt-5 max-w-xl text-sm font-light leading-relaxed text-[#A5A29D] sm:text-base">
-            {project.summary}
-          </p>
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-accent">
+          <span className="tabular-nums">{project.index}</span>
+          <span className="text-ink-muted" aria-hidden="true">
+            /
+          </span>
+          <span className="text-ink-muted">{project.category.toLowerCase()}</span>
         </div>
 
-        <div className="mt-7">
-          {/* Stack labels */}
-          <div className="flex flex-wrap gap-2">
-            {project.stack.map((tech) => (
-              <span
-                key={tech}
-                className="rounded-full border border-white/[0.11] bg-[#151515] px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#EAE7E0]/85 transition-colors group-hover:border-white/[0.2]"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
+        <h3 className="mt-3 font-serif text-[clamp(2rem,3.6vw,3.1rem)] font-normal leading-[1.06] tracking-[-0.025em] text-ink">
+          {project.title}
+        </h3>
+        <p className="mt-1.5 font-sans text-base font-medium text-ink-secondary">
+          {project.headline.replace(/\.$/, "")}
+        </p>
 
-          {/* Actions */}
-          <div className="mt-7 flex flex-wrap items-center gap-4">
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="group/btn inline-flex items-center gap-2 rounded-full bg-[#EAE7E0] px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#080808] transition-colors hover:bg-[#D98564]"
-              >
-                <span>Live Link</span>
-                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
-              </a>
-            )}
+        <p className="mt-4 max-w-reading font-sans text-body text-ink-secondary">
+          {project.summary}
+        </p>
 
+        {/* Quiet Monospace Tech Stack */}
+        <div className="mt-6 flex flex-wrap gap-2">
+          {project.stack.map((tech) => (
+            <span key={tech} className="ds-tag">
+              {tech}
+            </span>
+          ))}
+        </div>
+
+        {/* Clear Actions */}
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          {project.liveUrl && (
             <a
-              href={project.githubUrl}
+              href={project.liveUrl}
               target="_blank"
               rel="noreferrer"
-              className={
-                project.liveUrl
-                  ? "inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#A5A29D] transition-colors hover:text-[#D98564]"
-                  : "group/btn inline-flex items-center gap-2 rounded-full bg-[#EAE7E0] px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#080808] transition-colors hover:bg-[#D98564]"
-              }
+              className="ds-btn-primary"
             >
-              <GithubIcon />
-              <span>GitHub</span>
-              <ArrowUpRight className="h-3 w-3" />
+              <span>Live Link</span>
+              <ArrowUpRight className="h-4 w-4" strokeWidth={1.6} />
             </a>
-          </div>
+          )}
+
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={project.liveUrl ? "ds-btn-secondary" : "ds-btn-primary"}
+          >
+            <GithubIcon className="h-4 w-4" />
+            <span>GitHub</span>
+            <ArrowUpRight className="h-4 w-4" strokeWidth={1.6} />
+          </a>
+
+          <button
+            type="button"
+            onClick={(e) => onSelect(project, e.currentTarget)}
+            className="ds-btn-ghost ds-link ml-1"
+          >
+            Details
+          </button>
         </div>
       </div>
     </motion.article>
@@ -189,14 +138,57 @@ function ProjectShowcaseRow({ project, onSelect, reversed = false }: TiltStagePr
 
 export function Projects() {
   const [selected, setSelected] = useState<ProjectCaseStudy | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const { motionEnabled } = useMotionPreference();
 
+  const handleOpen = (project: ProjectCaseStudy, trigger: HTMLElement | null) => {
+    triggerRef.current = trigger;
+    setSelected(project);
+  };
+
+  const handleClose = () => {
+    setSelected(null);
+    window.requestAnimationFrame(() => {
+      triggerRef.current?.focus();
+    });
+  };
+
+  // Focus trap, Escape handling, and body scroll lock for the modal
   useEffect(() => {
     if (!selected) return;
+
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    window.requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelected(null);
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleClose();
+        return;
+      }
+
+      if (e.key === "Tab" && modalRef.current) {
+        const focusables = modalRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
+
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
@@ -207,44 +199,36 @@ export function Projects() {
   return (
     <section
       id="work"
-      aria-labelledby="selected-work-heading"
-      className="relative z-20 mx-auto max-w-7xl px-5 py-24 sm:px-10 sm:py-36 lg:px-14"
+      aria-labelledby="projects-heading"
+      className="ds-section bg-canvas"
     >
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#D98564]">
-            02 / Projects
+      <div className="ds-container">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p className="ds-eyebrow">02 / Projects</p>
+            <h2 id="projects-heading" className="ds-heading mt-4">
+              Selected engineering work
+            </h2>
+          </div>
+          <p className="max-w-narrow font-sans text-body text-ink-secondary">
+            Real-time collaboration platforms, retrieval-augmented AI systems,
+            and machine learning applications
           </p>
-          <h2
-            id="selected-work-heading"
-            className="mt-4 font-serif text-[clamp(2.8rem,6.2vw,5.4rem)] font-light leading-[0.98] tracking-[-0.03em] text-[#EAE7E0]"
-          >
-            Ideas are a start.
-            <br />
-            This is the <span className="italic text-[#D98564]">work.</span>
-          </h2>
         </div>
 
-        <p className="max-w-sm text-sm font-light leading-relaxed text-[#A5A29D]">
-          From real-time collaboration to intelligent applications, a selection
-          of things I&apos;ve built.
-        </p>
+        <div className="mt-10">
+          {PROJECTS.map((project, idx) => (
+            <ProjectRow
+              key={project.id}
+              project={project}
+              onSelect={handleOpen}
+              reversed={idx === 1}
+            />
+          ))}
+        </div>
       </div>
 
-      {/* Asymmetric Editorial Showcase */}
-      <div className="mt-14">
-        {PROJECTS.map((project, idx) => (
-          <ProjectShowcaseRow
-            key={project.id}
-            project={project}
-            onSelect={setSelected}
-            reversed={idx === 2}
-          />
-        ))}
-      </div>
-
-      {/* Dedicated Case Study Modal */}
+      {/* Accessible Case Study Modal */}
       <AnimatePresence>
         {selected && (
           <motion.div
@@ -252,125 +236,118 @@ export function Projects() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            onClick={() => setSelected(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md sm:p-8"
+            transition={{ duration: 0.18, ease: EASE }}
+            onClick={handleClose}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm sm:p-6"
           >
             <motion.div
+              ref={modalRef}
               key="case-study-panel"
-              initial={{ opacity: 0, y: 28, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 18, scale: 0.98 }}
-              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
               role="dialog"
               aria-modal="true"
-              aria-labelledby="modal-title"
-              className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[1.75rem] border border-white/[0.14] bg-[#0D0D0E] shadow-[0_40px_140px_rgba(0,0,0,0.95)]"
+              aria-labelledby="modal-project-title"
+              initial={motionEnabled ? { opacity: 0, y: 12, scale: 0.985 } : false}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={motionEnabled ? { opacity: 0, y: 8, scale: 0.99 } : undefined}
+              transition={{ duration: 0.24, ease: EASE }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-panel border border-hairline-strong bg-surface shadow-[var(--shadow-floating)]"
             >
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                aria-label="Close case study"
-                className="editorial-pill sticky right-5 top-5 z-20 float-right mr-5 mt-5 flex h-10 w-10 items-center justify-center rounded-full text-[#EAE7E0] transition-colors hover:border-[#D98564] hover:text-[#D98564]"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              {/* Clean Flex Header (never overlaps title on mobile) */}
+              <div className="sticky top-0 z-20 flex items-start justify-between gap-4 border-b border-hairline bg-surface/95 px-6 py-5 backdrop-blur-sm sm:px-8">
+                <div>
+                  <p className="ds-eyebrow">
+                    {selected.index} / {selected.category.toLowerCase()}
+                  </p>
+                  <h3
+                    id="modal-project-title"
+                    className="mt-1 font-serif text-3xl font-normal tracking-[-0.02em] text-ink sm:text-4xl"
+                  >
+                    {selected.title}
+                  </h3>
+                </div>
 
-              {/* Visual Header */}
-              <div className="p-6 pb-0 sm:p-10 sm:pb-0">
-                <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#D98564]">
-                  {selected.index} / {selected.category}
-                </p>
-                <h3
-                  id="modal-title"
-                  className="mt-3 font-serif text-4xl font-light leading-tight text-[#EAE7E0] sm:text-6xl"
+                <button
+                  ref={closeButtonRef}
+                  type="button"
+                  onClick={handleClose}
+                  aria-label="Close case study"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-hairline bg-raised text-ink transition-colors duration-fast ease-editorial hover:border-hairline-strong hover:text-accent"
                 >
-                  {selected.title}{" "}
-                  <span className="italic text-[#A5A29D]">
-                    - {selected.headline}
-                  </span>
-                </h3>
-                <p className="mt-5 max-w-2xl text-base font-light leading-relaxed text-[#A5A29D]">
+                  <X className="h-4 w-4" strokeWidth={1.6} />
+                </button>
+              </div>
+
+              <div className="p-6 sm:p-8">
+                <p className="max-w-reading font-sans text-body-lg text-ink-secondary">
                   {selected.summary}
                 </p>
-              </div>
 
-              {/* Embedded artwork */}
-              <div className="mx-6 mt-8 overflow-hidden rounded-2xl border border-white/[0.1] sm:mx-10">
-                <div className="aspect-[16/9] w-full overflow-hidden bg-[#101010]">
+                {/* Embedded Screenshot / Artwork */}
+                <div className="ds-media-frame mt-6 aspect-[16/10] w-full">
                   <img
                     src={selected.image}
-                    alt={selected.title}
-                    className="h-full w-full object-cover"
+                    alt={`${selected.title} - ${selected.headline}`}
+                    className={`h-full w-full object-cover ${
+                      selected.id === "cinemind" ? "object-center" : "object-top"
+                    }`}
                   />
                 </div>
-              </div>
 
-              {/* Problem / Approach */}
-              <div className="grid grid-cols-1 gap-8 p-6 sm:grid-cols-2 sm:p-10">
-                <div className="border-t border-white/[0.1] pt-5">
-                  <h4 className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#D98564]">
-                    01 / Problem
-                  </h4>
-                  <p className="mt-3 text-sm font-light leading-relaxed text-[#EAE7E0]/90">
-                    {selected.problem}
-                  </p>
-                </div>
-                <div className="border-t border-white/[0.1] pt-5">
-                  <h4 className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#D98564]">
-                    02 / Approach
-                  </h4>
-                  <p className="mt-3 text-sm font-light leading-relaxed text-[#EAE7E0]/90">
-                    {selected.approach}
-                  </p>
-                </div>
-              </div>
-
-              {/* Architecture & Features */}
-              <div className="grid grid-cols-1 gap-8 px-6 pb-8 sm:grid-cols-2 sm:px-10">
-                <div className="border-t border-white/[0.1] pt-5">
-                  <h4 className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#A5A29D]">
-                    Architecture
-                  </h4>
-                  <ul className="mt-4 space-y-2.5">
-                    {selected.architecture.map((line) => (
-                      <li
-                        key={line}
-                        className="flex items-start gap-3 text-sm font-light leading-relaxed text-[#A5A29D]"
-                      >
-                        <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#D98564]" />
-                        <span>{line}</span>
-                      </li>
-                    ))}
-                  </ul>
+                {/* Problem / Approach */}
+                <div className="mt-8 grid grid-cols-1 gap-8 border-t border-hairline pt-6 sm:grid-cols-2">
+                  <div>
+                    <h4 className="ds-eyebrow">Problem</h4>
+                    <p className="mt-2.5 font-sans text-body text-ink-secondary">
+                      {selected.problem}
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="ds-eyebrow">Approach</h4>
+                    <p className="mt-2.5 font-sans text-body text-ink-secondary">
+                      {selected.approach}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="border-t border-white/[0.1] pt-5">
-                  <h4 className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#A5A29D]">
-                    Key Features
-                  </h4>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {selected.features.map((feature) => (
-                      <span
-                        key={feature}
-                        className="rounded-full border border-white/[0.11] bg-[#151515] px-3 py-1.5 text-xs font-light text-[#EAE7E0]"
-                      >
-                        {feature}
-                      </span>
-                    ))}
+                {/* Architecture & Key Features */}
+                <div className="mt-8 grid grid-cols-1 gap-8 border-t border-hairline pt-6 sm:grid-cols-2">
+                  <div>
+                    <h4 className="ds-meta">Architecture</h4>
+                    <ul className="mt-3 space-y-2.5">
+                      {selected.architecture.map((line) => (
+                        <li
+                          key={line}
+                          className="flex items-start gap-3 font-sans text-body text-ink-secondary"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                          />
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h4 className="ds-meta">Key features</h4>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {selected.features.map((feature) => (
+                        <span key={feature} className="ds-tag">
+                          {feature}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* Stack & GitHub footer */}
-              <div className="flex flex-col justify-between gap-5 border-t border-white/[0.1] bg-[#101011] px-6 py-6 sm:flex-row sm:items-center sm:px-10">
+              {/* Modal Footer */}
+              <div className="flex flex-col justify-between gap-4 border-t border-hairline bg-canvas-subtle px-6 py-5 sm:flex-row sm:items-center sm:px-8">
                 <div className="flex flex-wrap gap-2">
                   {selected.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-full border border-white/[0.1] px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#A5A29D]"
-                    >
+                    <span key={tech} className="ds-tag">
                       {tech}
                     </span>
                   ))}
@@ -382,22 +359,21 @@ export function Projects() {
                       href={selected.liveUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/[0.18] px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#EAE7E0] transition-colors hover:border-[#D98564] hover:text-[#D98564]"
+                      className="ds-btn-secondary"
                     >
                       <span>Live Link</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
+                      <ArrowUpRight className="h-4 w-4" strokeWidth={1.6} />
                     </a>
                   )}
-
                   <a
                     href={selected.githubUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#D98564] px-5 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#080808] transition-colors hover:bg-[#EAE7E0]"
+                    className="ds-btn-primary"
                   >
-                    <GithubIcon />
-                    <span>{selected.githubLabel}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
+                    <GithubIcon className="h-4 w-4" />
+                    <span>GitHub</span>
+                    <ArrowUpRight className="h-4 w-4" strokeWidth={1.6} />
                   </a>
                 </div>
               </div>

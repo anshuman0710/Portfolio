@@ -17,8 +17,8 @@ class SceneErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex h-full items-center justify-center font-mono text-[10px] uppercase tracking-[0.22em] text-[#A5A29D]">
-          3D Constellation Unavailable
+        <div className="flex h-full items-center justify-center font-mono text-xs text-ink-muted">
+          3D network unavailable
         </div>
       );
     }
@@ -27,16 +27,16 @@ class SceneErrorBoundary extends Component<
 }
 
 const CONNECTIONS: [number, number][] = [
-  [0, 1], // Programming - Frontend
-  [0, 2], // Programming - Backend
-  [0, 6], // Programming - Core CS
-  [1, 2], // Frontend - Backend
-  [2, 3], // Backend - Databases
-  [2, 4], // Backend - Real-Time
-  [2, 5], // Backend - AI
-  [3, 5], // Databases - AI
-  [4, 1], // Real-Time - Frontend
-  [5, 6], // AI - Core CS
+  [0, 1],
+  [0, 2],
+  [0, 6],
+  [1, 2],
+  [2, 3],
+  [2, 4],
+  [2, 5],
+  [3, 5],
+  [4, 1],
+  [5, 6],
 ];
 
 function Constellation({
@@ -58,55 +58,53 @@ function Constellation({
     [activeId]
   );
 
+  // Ensure cursor is always restored on unmount
+  useEffect(() => {
+    return () => {
+      document.body.style.cursor = "auto";
+    };
+  }, []);
+
   useFrame((state, delta) => {
-    if (!groupRef.current) return;
-    if (!motionEnabled) return;
+    if (!groupRef.current || !motionEnabled) return;
     const dt = Math.min(delta, 0.05);
     pointer.current.x = THREE.MathUtils.lerp(pointer.current.x, state.pointer.x, 0.05);
     pointer.current.y = THREE.MathUtils.lerp(pointer.current.y, state.pointer.y, 0.05);
 
-    groupRef.current.rotation.y += dt * 0.1;
+    groupRef.current.rotation.y += dt * 0.08;
     groupRef.current.rotation.x = THREE.MathUtils.lerp(
       groupRef.current.rotation.x,
-      pointer.current.y * 0.28,
+      pointer.current.y * 0.24,
       0.04
     );
     groupRef.current.rotation.z = THREE.MathUtils.lerp(
       groupRef.current.rotation.z,
-      -pointer.current.x * 0.12,
+      -pointer.current.x * 0.1,
       0.04
     );
   });
 
+  const accentColor = isLight ? "#1D4ED8" : "#D98564";
+  const idleLineColor = isLight ? "#64748B" : "#A8A39B";
+
   return (
     <group ref={groupRef}>
-      {/* Connecting edges */}
       {CONNECTIONS.map(([a, b]) => {
         const isHighlighted = a === activeIndex || b === activeIndex;
         return (
           <Line
             key={`${a}-${b}`}
             points={[SKILL_CATEGORIES[a].position, SKILL_CATEGORIES[b].position]}
-            color={
-              isHighlighted
-                ? isLight
-                  ? "#1D4ED8"
-                  : "#D98564"
-                : isLight
-                  ? "#64748B"
-                  : "#EAE7E0"
-            }
-            opacity={isHighlighted ? 0.72 : isLight ? 0.25 : 0.14}
+            color={isHighlighted ? accentColor : idleLineColor}
+            opacity={isHighlighted ? 0.65 : isLight ? 0.22 : 0.16}
             transparent
-            lineWidth={isHighlighted ? 1.5 : 0.75}
+            lineWidth={isHighlighted ? 1.4 : 0.75}
           />
         );
       })}
 
-      {/* Category nodes */}
       {SKILL_CATEGORIES.map((category) => {
         const isActive = category.id === activeId;
-        const accentColor = isLight ? "#1D4ED8" : "#D98564";
         return (
           <group key={category.id} position={category.position}>
             <mesh
@@ -120,27 +118,26 @@ function Constellation({
               onPointerOut={() => {
                 document.body.style.cursor = "auto";
               }}
-              scale={isActive ? 1.35 : 0.92}
+              scale={isActive ? 1.25 : 0.9}
             >
-              <octahedronGeometry args={[0.18, 0]} />
+              <octahedronGeometry args={[0.17, 0]} />
               <meshStandardMaterial
-                color={isActive ? accentColor : isLight ? "#94A3B8" : "#EAE7E0"}
-                metalness={isLight ? 0.55 : 0.85}
-                roughness={0.24}
+                color={isActive ? accentColor : isLight ? "#94A3B8" : "#EFECE6"}
+                metalness={isLight ? 0.5 : 0.78}
+                roughness={0.28}
                 emissive={isActive ? accentColor : "#000000"}
-                emissiveIntensity={isActive ? (isLight ? 0.35 : 0.75) : 0}
+                emissiveIntensity={isActive ? 0.22 : 0}
               />
             </mesh>
 
-            {/* Subtle halo ring for active node */}
             {isActive && (
               <mesh rotation={[Math.PI / 2, 0, 0]}>
-                <ringGeometry args={[0.32, 0.35, 32]} />
+                <ringGeometry args={[0.3, 0.33, 32]} />
                 <meshBasicMaterial
                   color={accentColor}
                   side={THREE.DoubleSide}
                   transparent
-                  opacity={0.75}
+                  opacity={0.65}
                 />
               </mesh>
             )}
@@ -152,14 +149,10 @@ function Constellation({
                   e.stopPropagation();
                   onSelect(category.id);
                 }}
-                className={`cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] backdrop-blur-sm transition-all ${
-                  isLight
-                    ? isActive
-                      ? "border-[#1D4ED8] bg-[#1D4ED8] text-white shadow-[0_8px_20px_-6px_rgba(29,78,216,0.55)]"
-                      : "border-slate-900/15 bg-white/90 text-slate-700 hover:border-[#1D4ED8]/60 hover:text-[#1D4ED8]"
-                    : isActive
-                      ? "border-[#D98564] bg-[#D98564]/25 text-[#EAE7E0] shadow-[0_0_16px_rgba(217,133,100,0.45)]"
-                      : "border-white/15 bg-[#080808]/80 text-[#A5A29D] hover:border-[#D98564]/60 hover:text-[#EAE7E0]"
+                className={`cursor-pointer whitespace-nowrap rounded-tag border px-2.5 py-0.5 font-mono text-xs transition-colors duration-fast ease-editorial ${
+                  isActive
+                    ? "border-accent bg-accent text-accent-ink"
+                    : "border-hairline bg-surface/95 text-ink-secondary hover:border-hairline-strong hover:text-ink"
                 }`}
               >
                 {category.short}
@@ -208,19 +201,19 @@ export default function TechNetwork3D({
           frameloop={inView && motionEnabled ? "always" : "demand"}
           dpr={[1, 1.5]}
           performance={{ min: 0.5 }}
-          camera={{ position: [0, 0, 6.2], fov: 42 }}
+          camera={{ position: [0, 0, 6.4], fov: 42 }}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
           style={{ background: "transparent" }}
         >
-          <ambientLight intensity={isLight ? 0.7 : 0.45} />
+          <ambientLight intensity={isLight ? 0.72 : 0.48} />
           <directionalLight
             position={[4, 5, 5]}
-            intensity={1.5}
-            color={isLight ? "#FFFFFF" : "#EAE7E0"}
+            intensity={1.4}
+            color={isLight ? "#FFFFFF" : "#EFECE6"}
           />
           <pointLight
             position={[-4, -2, 2]}
-            intensity={1.8}
+            intensity={1.4}
             color={isLight ? "#3B82F6" : "#D98564"}
           />
           <Constellation

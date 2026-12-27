@@ -1,214 +1,247 @@
 "use client";
 
-import React, { useCallback, useRef } from "react";
+import React, { useRef } from "react";
 import dynamic from "next/dynamic";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowDown, ArrowUpRight, Mail } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
 import { useTheme } from "@/components/ThemeProvider";
-import { MagneticButton } from "@/components/MagneticButton";
 
 const HeroScene = dynamic(() => import("@/components/HeroScene"), {
   ssr: false,
 });
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+function GithubIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+      <path d="M9 18c-4.51 2-5-2-7-2" />
+    </svg>
+  );
+}
+
+function LinkedInIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect width="4" height="12" x="2" y="9" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  );
+}
+
 export function Hero() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const glowRef = useRef<HTMLDivElement | null>(null);
   const { motionEnabled } = useMotionPreference();
   const { theme } = useTheme();
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-
-  const portraitY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
-  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 1.09]);
-  const titleY = useTransform(scrollYProgress, [0, 1], ["0%", "-12%"]);
-  const titleOpacity = useTransform(scrollYProgress, [0, 0.72], [1, 0.12]);
-
-  // Direct CSS variable update avoids 60-120 React re-renders per second on mousemove
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent<HTMLElement>) => {
-      if (!motionEnabled || !glowRef.current) return;
-      const rect = e.currentTarget.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-      glowRef.current.style.setProperty("--hx", `${x}%`);
-      glowRef.current.style.setProperty("--hy", `${y}%`);
-    },
-    [motionEnabled]
-  );
+  const enter = (delay: number) =>
+    motionEnabled
+      ? {
+          initial: { opacity: 0, y: 12 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.48, delay, ease: EASE },
+        }
+      : {
+          initial: { opacity: 1, y: 0 },
+          animate: { opacity: 1, y: 0 },
+        };
 
   return (
     <section
       id="hero"
       ref={sectionRef}
-      onMouseMove={handleMouseMove}
-      aria-label="Anshuman Mishra - Hero"
-      className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#080808] px-5 pb-8 pt-24 sm:px-10 sm:pb-10 sm:pt-28 lg:px-14"
+      aria-label="Anshuman Mishra - Software Engineer"
+      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-canvas pt-24 sm:pt-28"
     >
-      {/* Interactive Three.js Liquid-Chrome Sculpture & Particle Field behind portrait */}
-      <HeroScene motionEnabled={motionEnabled} theme={theme} />
-
-      {/* Mouse-responsive subtle studio glow (zero re-renders via CSS vars) */}
-      <div
-        ref={glowRef}
-        aria-hidden="true"
-        className="hero-spotlight pointer-events-none absolute inset-0 z-[1] transition-opacity duration-500"
-        style={{
-          ["--hx" as string]: "50%",
-          ["--hy" as string]: "42%",
-          background:
-            "radial-gradient(640px circle at var(--hx, 50%) var(--hy, 42%), rgba(217, 133, 100, 0.12), transparent 55%)",
-        }}
-      />
-
-      {/* Ambient deep vignette */}
+      {/* Subtle interactive 3D sculpture anchored softly in the background */}
       <div
         aria-hidden="true"
-        className="hero-vignette pointer-events-none absolute inset-0 z-[2]"
-        style={{
-          background:
-            "radial-gradient(ellipse 75% 70% at 50% 48%, rgba(8,8,8,0.18) 0%, rgba(8,8,8,0.68) 72%, #080808 100%)",
-        }}
-      />
-
-      {/* Top Editorial Metadata Strip */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.75, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-end"
+        className="pointer-events-none absolute inset-0 z-0 opacity-50"
       >
-        <div className="text-right font-mono text-[10px] uppercase tracking-[0.22em] text-[#A5A29D]">
-          <p className="text-[#EAE7E0]">{SITE_CONFIG.heroInstitution}</p>
-          <p className="mt-1 text-[#D98564]">{SITE_CONFIG.heroClass}</p>
-        </div>
-      </motion.div>
-
-      {/* Center Stage: Portrait + Overlapping Giant Serif Identity */}
-      <div className="relative z-10 mx-auto my-10 flex w-full max-w-7xl flex-1 flex-col items-center justify-center sm:mb-14 sm:mt-6">
-        {/* Existing User Portrait Frame (Untouched Real Photo!) */}
-        <motion.div
-          style={motionEnabled ? { y: portraitY, scale: portraitScale } : undefined}
-          initial={{ opacity: 0, scale: 0.94, y: 24 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 1.05, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-          className="hero-portrait-frame relative aspect-[16/11] w-[min(88vw,700px)] overflow-hidden rounded-[2rem] border border-white/[0.12] bg-[#101010] shadow-[0_40px_120px_-20px_rgba(0,0,0,0.95)] will-change-transform sm:aspect-[16/10] sm:w-[min(74vw,760px)]"
-        >
-          <div className="relative h-full w-full overflow-hidden rounded-[inherit]">
-            <img
-              src={SITE_CONFIG.portraitSrc}
-              alt={SITE_CONFIG.portraitAlt}
-              fetchPriority="high"
-              decoding="async"
-              className="hero-img-dark h-full w-full object-cover object-[50%_18%] transition-opacity duration-500"
-            />
-            <img
-              src={SITE_CONFIG.portraitLightSrc}
-              alt={SITE_CONFIG.portraitAlt}
-              fetchPriority="low"
-              decoding="async"
-              className="hero-img-light absolute inset-0 h-full w-full object-cover object-[50%_18%] opacity-0 transition-opacity duration-500"
-            />
-          </div>
-          {/* Subtle atmospheric bottom & edge vignette blending portrait into #080808 */}
-          <div
-            aria-hidden="true"
-            className="hero-portrait-scrim pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to top, rgba(8,8,8,0.88) 0%, rgba(8,8,8,0.22) 34%, transparent 65%), radial-gradient(ellipse at 50% 35%, transparent 52%, rgba(8,8,8,0.68) 100%)",
-            }}
-          />
-          {/* Small corner coordinate marker */}
-          <div className="pointer-events-none absolute right-5 top-5 hidden items-center gap-2 rounded-full bg-black/35 px-3 py-1 font-mono text-[9px] uppercase tracking-[0.22em] text-white/85 backdrop-blur-md sm:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#D98564]" />
-            <span>{SITE_CONFIG.location}</span>
-          </div>
-        </motion.div>
-
-        {/* Massive Editorial Serif Headline overlapping lower edge of portrait */}
-        <motion.div
-          style={motionEnabled ? { y: titleY, opacity: titleOpacity } : undefined}
-          className="hero-title-wrap relative z-20 -mt-16 flex flex-col items-center text-center will-change-transform sm:-mt-24 lg:-mt-28"
-        >
-          <div className="overflow-hidden">
-            <motion.h1
-              initial={{ y: "100%", opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.95, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="font-serif text-[clamp(3.35rem,11vw,9.4rem)] font-light leading-[0.88] tracking-[-0.035em] text-[#EAE7E0] drop-shadow-[0_20px_50px_rgba(0,0,0,0.92)]"
-            >
-              {SITE_CONFIG.firstName}{" "}
-              <span className="italic font-normal text-[#D98564]">
-                {SITE_CONFIG.lastName}
-              </span>
-            </motion.h1>
-          </div>
-
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.48, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-4 max-w-2xl font-mono text-[10px] uppercase tracking-[0.24em] text-[#D98564]/95 sm:text-[10.5px]"
-          >
-            {SITE_CONFIG.roleLine}
-          </motion.p>
-
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.58, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-3 max-w-xl text-sm font-light leading-relaxed text-[#A5A29D] sm:text-base"
-          >
-            {SITE_CONFIG.heroTagline}
-          </motion.p>
-
-          {/* Hero CTAs */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-7 flex flex-wrap items-center justify-center gap-3.5"
-          >
-            <MagneticButton
-              href="#work"
-              className="group inline-flex items-center gap-2.5 rounded-full bg-[#EAE7E0] px-6 py-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#080808] transition-colors duration-300 hover:bg-[#D98564]"
-            >
-              <span>Explore My Work</span>
-              <ArrowDown className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5" />
-            </MagneticButton>
-
-            <MagneticButton
-              href="#contact"
-              className="group inline-flex items-center gap-2.5 rounded-full border border-white/[0.18] bg-[#101010]/70 px-6 py-3 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#EAE7E0] backdrop-blur-md transition-colors duration-300 hover:border-[#D98564] hover:text-[#D98564]"
-            >
-              <span>Let&apos;s Connect</span>
-              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </MagneticButton>
-          </motion.div>
-        </motion.div>
+        <HeroScene motionEnabled={motionEnabled} theme={theme} />
       </div>
 
-      {/* Bottom Editorial Metadata Bar */}
+      {/* Gentle surface readability mask keeping typography calm over the 3D scene */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-canvas via-canvas/75 to-canvas/35"
+      />
+
+      {/* Main Asymmetric Editorial Split */}
+      <div className="ds-container relative z-10 flex flex-1 items-center py-8 sm:py-12 lg:py-16">
+        <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12 xl:gap-16">
+          {/* Left Column: Primary Identity, Capabilities & Actions */}
+          <div className="flex flex-col items-start lg:col-span-7">
+            {/* Calm availability status (static dot, semantic positive token) */}
+            <motion.div
+              {...enter(0.04)}
+              className="inline-flex items-center gap-2 rounded-tag border border-hairline bg-surface px-3 py-1.5"
+            >
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-positive"
+              />
+              <span className="font-mono text-xs text-ink-secondary">
+                Open to software engineering opportunities
+              </span>
+            </motion.div>
+
+            {/* Primary Focus: Name */}
+            <motion.h1
+              {...enter(0.1)}
+              className="mt-6 font-serif text-[clamp(3.25rem,7.2vw,6rem)] font-normal leading-[0.98] tracking-[-0.03em] text-ink"
+            >
+              {SITE_CONFIG.firstName} {SITE_CONFIG.lastName}
+            </motion.h1>
+
+            {/* Sophisticated Software Engineer Lead */}
+            <motion.p
+              {...enter(0.16)}
+              className="mt-5 max-w-[36rem] font-sans text-lg font-normal leading-[1.5] text-ink-secondary sm:text-xl"
+            >
+              Software engineer designing dependable backend systems, full-stack
+              products, and Generative AI workflows
+            </motion.p>
+
+            {/* Quiet Real-Monospace Discipline Line */}
+            <motion.p
+              {...enter(0.2)}
+              className="mt-4 font-mono text-xs leading-relaxed text-ink-muted"
+            >
+              Backend engineering · Full-stack development · Generative AI
+            </motion.p>
+
+            {/* Primary & Secondary Actions */}
+            <motion.div
+              {...enter(0.26)}
+              className="mt-8 flex flex-wrap items-center gap-3"
+            >
+              <a href="#work" className="ds-btn-primary">
+                <span>View projects</span>
+                <ArrowDown className="h-4 w-4" strokeWidth={1.6} />
+              </a>
+
+              <a
+                href={SITE_CONFIG.resumeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="ds-btn-secondary"
+              >
+                <span>Resume</span>
+                <ArrowUpRight className="h-4 w-4" strokeWidth={1.6} />
+              </a>
+            </motion.div>
+
+            {/* Quiet Direct Social Links Row */}
+            <motion.div
+              {...enter(0.32)}
+              className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-hairline pt-6"
+            >
+              <a
+                href={SITE_CONFIG.github}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub profile"
+                className="ds-btn-ghost"
+              >
+                <GithubIcon className="h-4 w-4" />
+                <span>GitHub</span>
+              </a>
+
+              <a
+                href={SITE_CONFIG.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LinkedIn profile"
+                className="ds-btn-ghost"
+              >
+                <LinkedInIcon className="h-4 w-4" />
+                <span>LinkedIn</span>
+              </a>
+
+              <a
+                href={`mailto:${SITE_CONFIG.email}`}
+                aria-label="Send email"
+                className="ds-btn-ghost"
+              >
+                <Mail className="h-4 w-4" strokeWidth={1.6} />
+                <span>Email</span>
+              </a>
+            </motion.div>
+          </div>
+
+          {/* Right Column: Clean Editorial Portrait Composition */}
+          <motion.div
+            initial={motionEnabled ? { opacity: 0, y: 16, scale: 0.985 } : false}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.56, delay: 0.14, ease: EASE }}
+            className="mx-auto w-full max-w-[440px] lg:col-span-5 lg:ml-auto lg:mr-0 lg:max-w-[460px]"
+          >
+            <div className="hero-portrait-stage relative rounded-panel border border-hairline bg-surface p-2.5 shadow-[var(--shadow-card-hover)]">
+              <div className="relative aspect-[4/4.3] w-full overflow-hidden rounded-media bg-canvas-subtle">
+                <img
+                  src={SITE_CONFIG.portraitSrc}
+                  alt={SITE_CONFIG.portraitAlt}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="hero-img-dark h-full w-full object-cover object-[50%_18%] transition-opacity duration-500"
+                />
+                <img
+                  src={SITE_CONFIG.portraitLightSrc}
+                  alt={SITE_CONFIG.portraitAlt}
+                  fetchPriority="low"
+                  decoding="async"
+                  className="hero-img-light absolute inset-0 h-full w-full object-cover object-[50%_18%] opacity-0 transition-opacity duration-500"
+                />
+              </div>
+
+              {/* Clean architectural caption bar nested inside frame */}
+              <div className="mt-2.5 flex items-center justify-between px-1.5 pb-0.5 font-mono text-xs text-ink-muted">
+                <span>{SITE_CONFIG.location}</span>
+                <span className="text-ink-secondary">NIT Jalandhar</span>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Bottom Hairline Metadata Strip */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.9, delay: 0.9 }}
-        className="relative z-20 mx-auto mt-6 flex w-full max-w-7xl flex-col items-center justify-between gap-2 border-t border-white/[0.08] pt-6 font-mono text-[9.5px] uppercase tracking-[0.26em] text-[#A5A29D] sm:mt-8 sm:flex-row sm:text-[10px]"
+        {...enter(0.38)}
+        className="ds-container relative z-10 border-t border-hairline py-5"
       >
-        <a
-          href="#about"
-          className="inline-flex items-center gap-2.5 transition-colors hover:text-[#EAE7E0]"
-        >
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#D98564]" />
-          <span>{SITE_CONFIG.heroBottomLeft}</span>
-        </a>
-        <span>{SITE_CONFIG.heroBottomRight}</span>
+        <div className="flex flex-col items-start justify-between gap-2 font-mono text-xs text-ink-muted sm:flex-row sm:items-center">
+          <span>B.Tech Information Technology · Class of 2028</span>
+          <a
+            href="#about"
+            className="inline-flex items-center gap-1.5 text-ink-secondary transition-colors duration-180 hover:text-accent"
+          >
+            <span>Scroll to explore</span>
+            <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.6} />
+          </a>
+        </div>
       </motion.div>
     </section>
   );

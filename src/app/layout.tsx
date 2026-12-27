@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Geist } from "next/font/google";
+import { Cormorant_Garamond, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   variable: "--font-serif",
   display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
 });
 
@@ -14,7 +14,14 @@ const geist = Geist({
   subsets: ["latin"],
   variable: "--font-geist",
   display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -36,8 +43,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#080808" },
-    { media: "(prefers-color-scheme: light)", color: "#F2F6FB" },
+    { media: "(prefers-color-scheme: dark)", color: "#111110" },
+    { media: "(prefers-color-scheme: light)", color: "#F4F7FB" },
   ],
 };
 
@@ -54,12 +61,15 @@ export default function RootLayout({
       data-motion="on"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${cormorant.variable} ${geist.variable}`}
+      className={`${cormorant.variable} ${geist.variable} ${geistMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="bg-[#080808] text-[#EAE7E0] font-sans antialiased selection:bg-[#D98564]/30 selection:text-[#EAE7E0]">
+      <body className="bg-canvas text-ink font-sans antialiased selection:bg-accent-soft selection:text-ink">
+        <a href="#about" className="ds-skip-link">
+          Skip to content
+        </a>
         <div className="film-grain" aria-hidden="true" />
         {children}
       </body>

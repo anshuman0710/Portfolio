@@ -1,27 +1,42 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Menu, Moon, Sparkles, Sun, X, ZapOff } from "lucide-react";
+import {
+  Activity,
+  ArrowUpRight,
+  Menu,
+  Moon,
+  Pause,
+  Sun,
+  X,
+} from "lucide-react";
 import { NAV_LINKS, SITE_CONFIG } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
 import { useTheme } from "@/components/ThemeProvider";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const mobileCloseRef = useRef<HTMLButtonElement | null>(null);
+
   const { motionEnabled, toggleMotion } = useMotionPreference();
   const { theme, toggleTheme } = useTheme();
   const isLight = theme === "light";
 
+  // Subtle surface elevation after leaving the very top of the hero
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 48);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Track active section cleanly via IntersectionObserver
   useEffect(() => {
     const sections = NAV_LINKS.map((link) =>
       document.querySelector(link.href)
@@ -37,50 +52,73 @@ export function Navbar() {
           }
         });
       },
-      { rootMargin: "-35% 0px -55% 0px", threshold: 0.01 }
+      { rootMargin: "-32% 0px -56% 0px", threshold: 0.01 }
     );
 
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, []);
 
+  // Close mobile drawer on Escape and manage body scroll + focus restoration
+  const closeMobile = useCallback(() => {
+    setMobileOpen(false);
+    window.requestAnimationFrame(() => {
+      menuButtonRef.current?.focus();
+    });
+  }, []);
+
   useEffect(() => {
     if (!mobileOpen) return;
-    const prev = document.body.style.overflow;
+
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
+    window.requestAnimationFrame(() => {
+      mobileCloseRef.current?.focus();
+    });
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeMobile();
+      }
     };
-  }, [mobileOpen]);
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen, closeMobile]);
+
+  const handleThemeClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    toggleTheme({
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    });
+  };
 
   return (
     <>
-      <motion.header
-        initial={{ y: -24, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed inset-x-0 top-0 z-40 flex items-center justify-center px-4 pt-4 sm:px-6 sm:pt-5"
-      >
+      <header className="fixed inset-x-0 top-0 z-40 px-4 pt-4 sm:px-6">
         <nav
           aria-label="Primary navigation"
-          className={`flex w-full max-w-6xl transform-gpu items-center justify-between gap-3 rounded-full px-3.5 py-2 transition-all duration-500 sm:px-5 ${
+          className={`mx-auto flex h-14 w-full max-w-editorial items-center justify-between gap-4 rounded-card px-4 transition-[background-color,border-color,box-shadow] duration-base ease-editorial sm:px-5 ${
             scrolled
-              ? "editorial-nav shadow-[0_18px_50px_rgba(0,0,0,0.65)]"
-              : "border border-white/[0.11] bg-[#080808]/55 backdrop-blur-xl"
+              ? "editorial-nav"
+              : "border border-transparent bg-canvas/70 backdrop-blur-sm"
           }`}
         >
-          {/* Brand */}
+          {/* Wordmark */}
           <a
             href="#hero"
             onClick={() => setMobileOpen(false)}
-            className="group flex shrink-0 items-center pl-1.5 text-[#EAE7E0]"
+            className="shrink-0 font-serif text-xl font-medium tracking-[-0.02em] text-ink transition-colors duration-fast ease-editorial hover:text-accent"
           >
-            <span className="font-serif text-lg tracking-[-0.01em] text-[#EAE7E0] transition-colors group-hover:text-[#D98564] sm:text-xl">
-              {SITE_CONFIG.name}
-            </span>
+            {SITE_CONFIG.name}
           </a>
 
-          {/* Center Desktop Links */}
+          {/* Desktop Section Links */}
           <ul className="hidden items-center gap-1 lg:flex">
             {NAV_LINKS.map((link) => {
               const isActive = activeId === link.href;
@@ -88,194 +126,208 @@ export function Navbar() {
                 <li key={link.href}>
                   <a
                     href={link.href}
-                    className={`relative rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] transition-colors ${
-                      isActive
-                        ? "text-[#EAE7E0]"
-                        : "text-[#A5A29D] hover:text-[#EAE7E0]"
+                    aria-current={isActive ? "location" : undefined}
+                    className={`relative inline-flex h-9 items-center px-3 font-sans text-[13.5px] font-medium transition-colors duration-fast ease-editorial ${
+                      isActive ? "text-ink" : "text-ink-secondary hover:text-ink"
                     }`}
                   >
+                    <span>{link.label}</span>
                     {isActive && (
                       <motion.span
-                        layoutId="activeNavDot"
-                        transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                        className="absolute inset-0 rounded-full border border-[#D98564]/35 bg-[#D98564]/10"
+                        layoutId="navActiveUnderline"
+                        transition={{ duration: 0.24, ease: EASE }}
+                        className="absolute inset-x-3 bottom-1 h-[1.5px] rounded-full bg-accent"
                       />
                     )}
-                    <span className="relative z-10">{link.label}</span>
                   </a>
                 </li>
               );
             })}
           </ul>
 
-          {/* Right Controls: Icon-Only Theme Toggle + Motion Toggle + CTA */}
+          {/* Right Controls: Theme + Motion Icons + Primary CTA */}
           <div className="flex shrink-0 items-center gap-2">
-            {/* Dark / Light Theme Icon Button */}
+            {/* Theme toggle icon button */}
             <button
               type="button"
-              onClick={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect();
-                toggleTheme({
-                  x: rect.left + rect.width / 2,
-                  y: rect.top + rect.height / 2,
-                });
-              }}
-              title={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
+              onClick={handleThemeClick}
+              title={isLight ? "Switch to dark mode" : "Switch to light mode"}
               aria-label={`Switch to ${isLight ? "dark" : "light"} mode`}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.13] bg-[#151515]/80 text-[#D98564] transition-all duration-300 hover:-translate-y-[1px] hover:border-[#D98564]/60 active:scale-[0.95]"
+              className="flex h-9 w-9 items-center justify-center rounded-control border border-hairline bg-surface text-ink-secondary transition-colors duration-fast ease-editorial hover:border-hairline-strong hover:text-accent"
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
                   key={theme}
-                  initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
+                  initial={motionEnabled ? { rotate: -60, opacity: 0, scale: 0.8 } : false}
                   animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                  exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  exit={motionEnabled ? { rotate: 60, opacity: 0, scale: 0.8 } : undefined}
+                  transition={{ duration: 0.18, ease: EASE }}
                   className="flex items-center justify-center"
                 >
                   {isLight ? (
-                    <Sun className="h-3.5 w-3.5" />
+                    <Sun className="h-4 w-4" strokeWidth={1.6} />
                   ) : (
-                    <Moon className="h-3.5 w-3.5" />
+                    <Moon className="h-4 w-4" strokeWidth={1.6} />
                   )}
                 </motion.span>
               </AnimatePresence>
             </button>
 
-            {/* Motion On/Off Icon Button */}
+            {/* Motion toggle icon button */}
             <button
               type="button"
               onClick={toggleMotion}
               aria-pressed={motionEnabled}
-              title={motionEnabled ? "Disable Motion" : "Enable Motion"}
-              aria-label={`Toggle animations ${motionEnabled ? "off" : "on"}`}
-              className={`hidden h-8 w-8 items-center justify-center rounded-full border bg-[#151515]/80 transition-all duration-300 hover:-translate-y-[1px] active:scale-[0.95] sm:flex ${
+              title={motionEnabled ? "Reduce motion" : "Enable motion"}
+              aria-label={motionEnabled ? "Reduce motion" : "Enable motion"}
+              className={`hidden h-9 w-9 items-center justify-center rounded-control border transition-colors duration-fast ease-editorial sm:flex ${
                 motionEnabled
-                  ? "border-[#D98564]/45 text-[#D98564] hover:border-[#D98564]"
-                  : "border-white/[0.13] text-[#A5A29D] hover:border-white/[0.28] hover:text-[#EAE7E0]"
+                  ? "border-hairline bg-surface text-accent hover:border-hairline-strong"
+                  : "border-hairline bg-surface text-ink-muted hover:border-hairline-strong hover:text-ink"
               }`}
             >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={motionEnabled ? "on" : "off"}
-                  initial={{ opacity: 0, scale: 0.6 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.6 }}
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex items-center justify-center"
-                >
-                  {motionEnabled ? (
-                    <Sparkles className="h-3.5 w-3.5" />
-                  ) : (
-                    <ZapOff className="h-3.5 w-3.5" />
-                  )}
-                </motion.span>
-              </AnimatePresence>
+              {motionEnabled ? (
+                <Activity className="h-4 w-4" strokeWidth={1.6} />
+              ) : (
+                <Pause className="h-4 w-4" strokeWidth={1.6} />
+              )}
             </button>
 
+            {/* Primary Contact CTA */}
             <a
               href="#contact"
-              className="group hidden items-center gap-1.5 rounded-full bg-[#EAE7E0] px-4 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#080808] transition-all duration-300 hover:bg-[#D98564] hover:text-[#080808] sm:inline-flex"
+              className="hidden h-9 items-center gap-1.5 rounded-control bg-ink px-4 font-sans text-[13px] font-medium text-canvas transition-colors duration-fast ease-editorial hover:bg-accent hover:text-accent-ink sm:inline-flex"
             >
-              <span>Let&apos;s Talk</span>
-              <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              <span>Let&apos;s talk</span>
+              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
             </a>
 
-            {/* Mobile Hamburger */}
+            {/* Mobile Menu Trigger */}
             <button
+              ref={menuButtonRef}
               type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation menu"
               aria-expanded={mobileOpen}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.14] bg-[#151515] text-[#EAE7E0] lg:hidden"
+              aria-controls="mobile-nav-drawer"
+              className="flex h-9 w-9 items-center justify-center rounded-control border border-hairline bg-surface text-ink transition-colors duration-fast ease-editorial hover:border-hairline-strong lg:hidden"
             >
-              {mobileOpen ? (
-                <X className="h-4 w-4" />
-              ) : (
-                <Menu className="h-4 w-4" />
-              )}
+              <Menu className="h-4 w-4" strokeWidth={1.6} />
             </button>
           </div>
         </nav>
-      </motion.header>
+      </header>
 
-      {/* Mobile Fullscreen Editorial Menu */}
+      {/* Accessible Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            id="mobile-nav-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.28 }}
-            className="fixed inset-0 z-30 flex flex-col justify-between bg-[#080808]/98 px-6 pb-10 pt-28 backdrop-blur-xl lg:hidden"
+            transition={{ duration: 0.2, ease: EASE }}
+            className="fixed inset-0 z-50 flex flex-col justify-between bg-canvas px-5 pb-8 pt-5 lg:hidden"
           >
-            <ul className="flex flex-col divide-y divide-white/[0.1]">
-              {NAV_LINKS.map((link, idx) => (
-                <motion.li
-                  key={link.href}
-                  initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.05 * idx, duration: 0.35 }}
-                >
-                  <a
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-baseline justify-between py-5 font-serif text-4xl font-light text-[#EAE7E0] transition-colors hover:text-[#D98564]"
+            {/* Drawer Header */}
+            <div className="flex h-14 items-center justify-between border-b border-hairline">
+              <a
+                href="#hero"
+                onClick={closeMobile}
+                className="font-serif text-xl font-medium tracking-[-0.02em] text-ink"
+              >
+                {SITE_CONFIG.name}
+              </a>
+
+              <button
+                ref={mobileCloseRef}
+                type="button"
+                onClick={closeMobile}
+                aria-label="Close navigation menu"
+                className="flex h-9 w-9 items-center justify-center rounded-control border border-hairline bg-surface text-ink transition-colors duration-fast ease-editorial hover:border-hairline-strong"
+              >
+                <X className="h-4 w-4" strokeWidth={1.6} />
+              </button>
+            </div>
+
+            {/* Section Links */}
+            <ul className="my-auto flex flex-col divide-y divide-hairline">
+              {NAV_LINKS.map((link, idx) => {
+                const isActive = activeId === link.href;
+                return (
+                  <motion.li
+                    key={link.href}
+                    initial={motionEnabled ? { opacity: 0, y: 10 } : false}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.24,
+                      delay: 0.03 * idx,
+                      ease: EASE,
+                    }}
                   >
-                    <span>{link.label}</span>
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-[#A5A29D]">
-                      0{idx + 1}
-                    </span>
-                  </a>
-                </motion.li>
-              ))}
+                    <a
+                      href={link.href}
+                      onClick={closeMobile}
+                      aria-current={isActive ? "location" : undefined}
+                      className={`flex items-baseline justify-between py-4 transition-colors duration-fast ease-editorial ${
+                        isActive ? "text-accent" : "text-ink hover:text-accent"
+                      }`}
+                    >
+                      <span className="font-serif text-3xl font-normal tracking-[-0.02em]">
+                        {link.label}
+                      </span>
+                      <span className="font-mono text-xs text-ink-muted tabular-nums">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                    </a>
+                  </motion.li>
+                );
+              })}
             </ul>
 
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
+            {/* Bottom Controls */}
+            <div className="space-y-3 border-t border-hairline pt-6">
+              <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
-                  onClick={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    toggleTheme({
-                      x: rect.left + rect.width / 2,
-                      y: rect.top + rect.height / 2,
-                    });
-                  }}
-                  title={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
+                  onClick={handleThemeClick}
                   aria-label={`Switch to ${isLight ? "dark" : "light"} mode`}
-                  className="flex h-12 flex-1 items-center justify-center rounded-full border border-white/[0.14] bg-[#151515] text-[#D98564] transition-all duration-300 active:scale-[0.98]"
+                  className="ds-btn-secondary w-full"
                 >
-                  {isLight ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                  {isLight ? (
+                    <Sun className="h-4 w-4 text-accent" strokeWidth={1.6} />
+                  ) : (
+                    <Moon className="h-4 w-4 text-accent" strokeWidth={1.6} />
+                  )}
+                  <span>{isLight ? "Light" : "Dark"}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={toggleMotion}
                   aria-pressed={motionEnabled}
-                  title={motionEnabled ? "Disable Motion" : "Enable Motion"}
-                  aria-label={`Toggle animations ${motionEnabled ? "off" : "on"}`}
-                  className={`flex h-12 flex-1 items-center justify-center rounded-full border bg-[#151515] transition-all duration-300 active:scale-[0.98] ${
-                    motionEnabled
-                      ? "border-[#D98564]/45 text-[#D98564]"
-                      : "border-white/[0.14] text-[#A5A29D]"
-                  }`}
+                  aria-label={motionEnabled ? "Reduce motion" : "Enable motion"}
+                  className="ds-btn-secondary w-full"
                 >
                   {motionEnabled ? (
-                    <Sparkles className="h-4 w-4" />
+                    <Activity className="h-4 w-4 text-accent" strokeWidth={1.6} />
                   ) : (
-                    <ZapOff className="h-4 w-4" />
+                    <Pause className="h-4 w-4 text-ink-muted" strokeWidth={1.6} />
                   )}
+                  <span>{motionEnabled ? "Motion" : "Reduced"}</span>
                 </button>
               </div>
 
               <a
                 href="#contact"
-                onClick={() => setMobileOpen(false)}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#EAE7E0] py-3.5 font-mono text-xs uppercase tracking-[0.2em] text-[#080808]"
+                onClick={closeMobile}
+                className="ds-btn-primary w-full"
               >
-                <span>Let&apos;s Talk</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
+                <span>Let&apos;s talk</span>
+                <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
               </a>
             </div>
           </motion.div>

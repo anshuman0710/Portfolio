@@ -5,86 +5,90 @@ import { motion, useInView } from "framer-motion";
 import { ENGINEERING_SNAPSHOT, StatItem } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
 
-function AnimatedCounter({ stat }: { stat: StatItem }) {
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+function AnimatedStat({ stat }: { stat: StatItem }) {
   const ref = useRef<HTMLSpanElement | null>(null);
   const inView = useInView(ref, { once: true, amount: 0.5 });
   const { motionEnabled } = useMotionPreference();
-  const [display, setDisplay] = useState(
-    stat.decimals ? stat.value.toFixed(stat.decimals) : String(stat.value)
-  );
+
+  // Never count up a calendar year (2028) or fixed GPA from zero; animate only quantities
+  const shouldCount = stat.suffix === "+";
+  const formattedFinal = stat.decimals
+    ? stat.value.toFixed(stat.decimals)
+    : String(stat.value);
+
+  const [display, setDisplay] = useState(formattedFinal);
 
   useEffect(() => {
-    if (!inView || !motionEnabled) {
-      setDisplay(
-        stat.decimals ? stat.value.toFixed(stat.decimals) : String(stat.value)
-      );
+    if (!shouldCount || !inView || !motionEnabled) {
+      setDisplay(formattedFinal);
       return;
     }
 
-    const duration = 1200;
+    const duration = 900;
     const start = performance.now();
     let frame = 0;
 
     const tick = (now: number) => {
       const progress = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - progress, 4);
-      const current = stat.value * eased;
-      setDisplay(
-        stat.decimals
-          ? current.toFixed(stat.decimals)
-          : String(Math.round(current))
-      );
+      setDisplay(String(Math.round(stat.value * eased)));
       if (progress < 1) {
         frame = window.requestAnimationFrame(tick);
       } else {
-        setDisplay(
-          stat.decimals ? stat.value.toFixed(stat.decimals) : String(stat.value)
-        );
+        setDisplay(formattedFinal);
       }
     };
 
     frame = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frame);
-  }, [inView, motionEnabled, stat.decimals, stat.value]);
+  }, [inView, motionEnabled, shouldCount, stat.value, formattedFinal]);
 
   return (
     <span ref={ref} className="tabular-nums">
       {display}
-      {stat.suffix && (
-        <span className="text-[#D98564]">{stat.suffix}</span>
-      )}
+      {stat.suffix && <span className="text-accent">{stat.suffix}</span>}
     </span>
   );
 }
 
 export function Snapshot() {
+  const { motionEnabled } = useMotionPreference();
+
   return (
     <section
-      aria-label="Engineering snapshot metrics"
-      className="relative z-20 border-y border-white/[0.11] bg-[#101010]"
+      aria-label="Engineering snapshot"
+      className="border-y border-hairline bg-canvas-subtle"
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-2 divide-y divide-white/[0.1] px-5 sm:px-10 md:grid-cols-4 md:divide-x md:divide-y-0 lg:px-14">
-        {ENGINEERING_SNAPSHOT.map((stat, idx) => (
-          <motion.div
-            key={stat.label}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.35 }}
-            transition={{
-              duration: 0.65,
-              delay: idx * 0.08,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="flex flex-col items-start justify-between py-10 pr-4 md:px-8 md:py-14 md:first:pl-0 md:last:pr-0"
-          >
-            <div className="font-serif text-[clamp(2.8rem,5.2vw,4.7rem)] font-light leading-none tracking-[-0.03em] text-[#EAE7E0]">
-              <AnimatedCounter stat={stat} />
-            </div>
-            <p className="mt-4 font-mono text-[9.5px] uppercase tracking-[0.22em] text-[#A5A29D] sm:text-[10px]">
-              {stat.label}
-            </p>
-          </motion.div>
-        ))}
+      <div className="ds-container">
+        <div className="grid grid-cols-2 md:grid-cols-4">
+          {ENGINEERING_SNAPSHOT.map((stat, idx) => (
+            <motion.div
+              key={stat.label}
+              initial={motionEnabled ? { opacity: 0, y: 10 } : false}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.4, delay: idx * 0.05, ease: EASE }}
+              className={`flex flex-col items-start justify-between py-10 md:py-12 ${
+                idx % 2 === 1 ? "border-l border-hairline pl-6 md:pl-8" : "pr-4"
+              } ${
+                idx >= 2
+                  ? "border-t border-hairline md:border-l md:border-t-0 md:pl-8"
+                  : ""
+              } ${idx === 0 ? "md:pl-0" : ""} ${
+                idx === ENGINEERING_SNAPSHOT.length - 1 ? "md:pr-0" : "md:pr-6"
+              }`}
+            >
+              <div className="font-mono text-figure-stat font-medium text-ink">
+                <AnimatedStat stat={stat} />
+              </div>
+              <p className="mt-3 font-sans text-caption text-ink-secondary">
+                {stat.label}
+              </p>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   );

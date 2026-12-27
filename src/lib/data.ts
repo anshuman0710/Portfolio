@@ -128,7 +128,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
     githubUrl: "https://github.com/anshuman0710/CodeSync",
     githubLabel: "View Source on GitHub",
     liveUrl: "https://codesync.anshumanmishra.me",
-    image: "/images/project-velox.jpg",
+    image: "/images/project-codesync.jpg",
     flagship: true,
   },
   {
@@ -168,7 +168,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
     githubUrl: "https://github.com/anshuman0710",
     githubLabel: "Explore GitHub Profile",
     liveUrl: "https://kairo.anshumanmishra.me",
-    image: "/images/project-nocturne.jpg",
+    image: "/images/project-kairo.jpg",
   },
   {
     id: "cinemind",
@@ -383,33 +383,5 @@ export const JOURNEY_TIMELINE = [
     title: "What's to Come",
     description:
       "Continuously learning, building better products, and seeking impactful software engineering opportunities.",
-  },
-] as const;
-
-export const BEYOND_CODE = [
-  {
-    index: "01",
-    title: "Problem Solving",
-    text: "Breaking ambiguous challenges into clean, composable logic - whether in algorithms or real-world products.",
-  },
-  {
-    index: "02",
-    title: "Emerging Technologies",
-    text: "Genuine curiosity for what shifts the frontier, from retrieval-augmented AI to modern real-time protocols.",
-  },
-  {
-    index: "03",
-    title: "Building Products",
-    text: "Shipping software people can actually touch, collaborate inside, and rely on - not just isolated prototypes.",
-  },
-  {
-    index: "04",
-    title: "System Design",
-    text: "Thinking beyond endpoints: data consistency, clean boundaries, backend resilience, and practical scale.",
-  },
-  {
-    index: "05",
-    title: "Intelligent Applications",
-    text: "Blending classical engineering discipline with Generative AI to build context-aware, genuinely useful tools.",
   },
 ] as const;

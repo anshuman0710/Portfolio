@@ -7,11 +7,13 @@ import { SKILL_CATEGORIES } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
 import { useTheme } from "@/components/ThemeProvider";
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
 const TechNetwork3D = dynamic(() => import("@/components/TechNetwork3D"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full items-center justify-center font-mono text-[10px] uppercase tracking-[0.24em] text-[#A5A29D]">
-      Initializing 3D Ecosystem...
+    <div className="flex h-full items-center justify-center font-mono text-xs text-ink-muted">
+      Loading network...
     </div>
   ),
 });
@@ -28,59 +30,58 @@ export function Skills() {
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="section-rule relative z-20 bg-[#0C0C0D] py-24 sm:py-36"
+      className="ds-section bg-canvas-subtle"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-10 lg:px-14">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div className="ds-container">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#D98564]">
-              06 / Technologies
-            </p>
-            <h2
-              id="skills-heading"
-              className="mt-4 font-serif text-[clamp(2.8rem,5.8vw,5rem)] font-light leading-[0.98] tracking-[-0.03em] text-[#EAE7E0]"
-            >
-              Tools of my <span className="italic text-[#D98564]">trade.</span>
+            <p className="ds-eyebrow">06 / Technologies</p>
+            <h2 id="skills-heading" className="ds-heading mt-4">
+              Tools of my trade
             </h2>
           </div>
 
-          <p className="max-w-sm text-sm font-light leading-relaxed text-[#A5A29D]">
-            Technologies I use to turn ideas into working products. Select a
-            node or category to inspect the stack.
+          <p className="max-w-narrow font-sans text-body text-ink-secondary">
+            Select any node or domain to inspect the languages, frameworks, and
+            systems behind my projects
           </p>
         </div>
 
-        {/* 3D Interactive Constellation + Category Inspector */}
-        <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Interactive 3D Ecosystem */}
-          <div className="editorial-card relative h-[340px] overflow-hidden rounded-[1.75rem] sm:h-[420px] lg:col-span-6">
+          <div className="ds-card relative h-[320px] overflow-hidden sm:h-[400px] lg:col-span-6">
             <TechNetwork3D
               activeId={activeId}
               onSelect={setActiveId}
               motionEnabled={motionEnabled}
               theme={theme}
             />
-            <div className="pointer-events-none absolute bottom-4 left-5 right-5 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.2em] text-[#A5A29D]">
-              <span>Interactive 3D Network</span>
-              <span className="text-[#D98564]">{activeCategory.label}</span>
+            <div className="pointer-events-none absolute inset-x-5 bottom-4 flex items-center justify-between font-mono text-xs text-ink-muted">
+              <span>Interactive network</span>
+              <span className="text-accent">{activeCategory.label}</span>
             </div>
           </div>
 
-          {/* Right Editorial Selector & Active Stack Detail */}
-          <div className="flex flex-col justify-between lg:col-span-6">
-            {/* Category Tabs */}
-            <div className="flex flex-wrap gap-2">
+          {/* Domain Selector + Active Stack Card */}
+          <div className="flex flex-col gap-5 lg:col-span-6">
+            <div
+              role="tablist"
+              aria-label="Technology domains"
+              className="flex flex-wrap gap-2"
+            >
               {SKILL_CATEGORIES.map((category) => {
                 const isActive = category.id === activeId;
                 return (
                   <button
                     key={category.id}
                     type="button"
+                    role="tab"
+                    aria-selected={isActive}
                     onClick={() => setActiveId(category.id)}
-                    className={`rounded-full border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.18em] transition-all ${
+                    className={`h-9 rounded-control border px-3.5 font-sans text-[13px] font-medium transition-colors duration-fast ease-editorial ${
                       isActive
-                        ? "border-[#D98564] bg-[#D98564] text-[#080808]"
-                        : "border-white/[0.12] bg-[#141414] text-[#A5A29D] hover:border-white/[0.28] hover:text-[#EAE7E0]"
+                        ? "border-accent bg-accent text-accent-ink"
+                        : "border-hairline bg-surface text-ink-secondary hover:border-hairline-strong hover:text-ink"
                     }`}
                   >
                     {category.label}
@@ -89,30 +90,24 @@ export function Skills() {
               })}
             </div>
 
-            {/* Active Category Panel */}
             <motion.div
               key={activeCategory.id}
-              initial={{ opacity: 0, y: 12 }}
+              initial={motionEnabled ? { opacity: 0, y: 8 } : false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="editorial-card mt-6 flex-1 rounded-3xl p-7 sm:p-9"
+              transition={{ duration: 0.28, ease: EASE }}
+              className="ds-card flex-1 p-6 sm:p-8"
             >
-              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#D98564]">
-                {activeCategory.short} · Selected Domain
-              </p>
-              <h3 className="mt-3 font-serif text-3xl font-light text-[#EAE7E0] sm:text-4xl">
+              <p className="ds-eyebrow">{activeCategory.short}</p>
+              <h3 className="mt-2 font-serif text-3xl font-normal tracking-[-0.02em] text-ink">
                 {activeCategory.label}
               </h3>
-              <p className="mt-3 text-sm font-light leading-relaxed text-[#A5A29D]">
+              <p className="mt-3 max-w-reading font-sans text-body text-ink-secondary">
                 {activeCategory.description}
               </p>
 
-              <div className="mt-7 flex flex-wrap gap-2.5 border-t border-white/[0.1] pt-6">
+              <div className="mt-6 flex flex-wrap gap-2 border-t border-hairline pt-6">
                 {activeCategory.items.map((skill) => (
-                  <span
-                    key={skill}
-                    className="rounded-full border border-white/[0.14] bg-[#1A1A1B] px-4 py-2 text-xs font-light tracking-wide text-[#EAE7E0]"
-                  >
+                  <span key={skill} className="ds-tag">
                     {skill}
                   </span>
                 ))}

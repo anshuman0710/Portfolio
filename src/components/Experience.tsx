@@ -3,98 +3,85 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { EXPERIENCE_ITEMS } from "@/lib/data";
+import { useMotionPreference } from "@/components/MotionProvider";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Experience() {
+  const { motionEnabled } = useMotionPreference();
+
   return (
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="section-rule relative z-20 mx-auto max-w-7xl px-5 py-24 sm:px-10 sm:py-36 lg:px-14"
+      className="ds-section bg-canvas"
     >
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#D98564]">
-            03 / Professional Experience
-          </p>
-          <h2
-            id="experience-heading"
-            className="mt-4 font-serif text-[clamp(2.8rem,5.4vw,4.8rem)] font-light leading-[1.0] tracking-[-0.03em] text-[#EAE7E0]"
-          >
-            Learning by <span className="italic text-[#D98564]">building.</span>
-          </h2>
-          <p className="mt-5 max-w-sm text-sm font-light leading-relaxed text-[#A5A29D]">
-            Applying computer science fundamentals inside production backend
-            systems, scraping pipelines, and campus developer communities.
-          </p>
-        </div>
+      <div className="ds-container">
+        <div className="ds-grid-split">
+          <div className="lg:col-span-4">
+            <p className="ds-eyebrow">03 / Experience</p>
+            <h2 id="experience-heading" className="ds-heading mt-4">
+              Where I have built
+            </h2>
+            <p className="mt-4 max-w-narrow font-sans text-body text-ink-secondary">
+              Applying computer science fundamentals across production backend
+              APIs, data pipelines, and campus developer communities
+            </p>
+          </div>
 
-        {/* Timeline Entries */}
-        <div className="space-y-8 border-l border-white/[0.14] pl-8 sm:pl-12 lg:col-span-7">
-          {EXPERIENCE_ITEMS.map((entry, idx) => (
-            <motion.div
-              key={entry.id}
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{
-                duration: 0.8,
-                delay: idx * 0.1,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="relative"
-            >
-              {/* Copper timeline node */}
-              <span
-                aria-hidden="true"
-                className="absolute -left-[37.5px] top-8 h-2.5 w-2.5 rounded-full bg-[#D98564] shadow-[0_0_16px_rgba(217,133,100,0.85)] sm:-left-[53.5px]"
-              />
-
-              <div className="editorial-card rounded-3xl p-7 sm:p-10">
+          <div className="space-y-6 lg:col-span-8">
+            {EXPERIENCE_ITEMS.map((entry, idx) => (
+              <motion.article
+                key={entry.id}
+                initial={motionEnabled ? { opacity: 0, y: 12 } : false}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.44, delay: idx * 0.06, ease: EASE }}
+                className="ds-card p-6 sm:p-8"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#D98564]">
-                    {entry.tag} · {entry.period}
-                  </p>
-                  <span className="rounded-full border border-white/[0.12] bg-[#151515] px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#EAE7E0]">
-                    {entry.badge}
-                  </span>
+                  <span className="ds-meta text-accent">{entry.period}</span>
+                  <span className="ds-tag">{entry.badge}</span>
                 </div>
 
-                <h3 className="mt-4 font-serif text-4xl font-light tracking-[-0.02em] text-[#EAE7E0] sm:text-5xl">
-                  {entry.company}
-                </h3>
-                <p className="mt-1 font-serif text-xl italic text-[#A5A29D]">
-                  {entry.role}
-                </p>
+                <div className="mt-4 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                  <h3 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink sm:text-4xl">
+                    {entry.company}
+                  </h3>
+                  <p className="font-sans text-caption font-medium text-ink-secondary">
+                    {entry.role}
+                  </p>
+                </div>
 
-                <p className="mt-5 text-sm font-light leading-relaxed text-[#EAE7E0]/90 sm:text-base">
+                <p className="mt-4 max-w-reading font-sans text-body text-ink-secondary">
                   {entry.summary}
                 </p>
 
-                <ul className="mt-6 space-y-3 border-t border-white/[0.1] pt-6">
+                <ul className="mt-6 space-y-2.5 border-t border-hairline pt-5">
                   {entry.highlights.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-3 text-sm font-light leading-relaxed text-[#A5A29D]"
+                      className="flex items-start gap-3 font-sans text-body text-ink-secondary"
                     >
-                      <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#D98564]" />
+                      <span
+                        aria-hidden="true"
+                        className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                      />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
 
-                <div className="mt-7 flex flex-wrap gap-2 border-t border-white/[0.1] pt-6">
+                <div className="mt-6 flex flex-wrap gap-2 border-t border-hairline pt-5">
                   {entry.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-full border border-white/[0.12] bg-[#151515] px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#EAE7E0]/90"
-                    >
+                    <span key={tech} className="ds-tag">
                       {tech}
                     </span>
                   ))}
                 </div>
-              </div>
-            </motion.div>
-          ))}
+              </motion.article>
+            ))}
+          </div>
         </div>
       </div>
     </section>

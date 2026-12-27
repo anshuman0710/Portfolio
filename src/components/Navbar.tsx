@@ -20,13 +20,54 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
+  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
+  const [indicator, setIndicator] = useState<{
+    left: number;
+    width: number;
+    visible: boolean;
+    animatePos: boolean;
+  }>({ left: 0, width: 0, visible: false, animatePos: false });
   const [mobileOpen, setMobileOpen] = useState(false);
+  const navListRef = useRef<HTMLUListElement | null>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const mobileCloseRef = useRef<HTMLButtonElement | null>(null);
 
   const { motionEnabled, toggleMotion } = useMotionPreference();
   const { theme, toggleTheme } = useTheme();
   const isLight = theme === "light";
+
+  // Position the single sliding underline beneath the hovered link (or active section)
+  const targetHref = hoveredHref ?? activeId;
+  const updateIndicator = useCallback(() => {
+    const listEl = navListRef.current;
+    const linkEl = targetHref ? linkRefs.current[targetHref] : null;
+    if (!listEl || !linkEl) {
+      setIndicator((prev) =>
+        prev.visible ? { ...prev, visible: false, animatePos: false } : prev
+      );
+      return;
+    }
+
+    const listRect = listEl.getBoundingClientRect();
+    const linkRect = linkEl.getBoundingClientRect();
+    const inset = 12;
+    setIndicator((prev) => ({
+      left: linkRect.left - listRect.left + inset,
+      width: Math.max(0, linkRect.width - inset * 2),
+      visible: true,
+      animatePos: prev.visible,
+    }));
+  }, [targetHref]);
+
+  useEffect(() => {
+    updateIndicator();
+  }, [updateIndicator]);
+
+  useEffect(() => {
+    window.addEventListener("resize", updateIndicator, { passive: true });
+    return () => window.removeEventListener("resize", updateIndicator);
+  }, [updateIndicator]);
 
   // Subtle surface elevation after leaving the very top of the hero
   useEffect(() => {
@@ -117,28 +158,57 @@ export function Navbar() {
             {SITE_CONFIG.name}
           </a>
 
-          {/* Desktop Section Links */}
-          <ul className="hidden items-center gap-1 lg:flex">
+          {/* Desktop Section Links with single smooth sliding indicator */}
+          <ul
+            ref={navListRef}
+            onMouseLeave={() => setHoveredHref(null)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setHoveredHref(null);
+              }
+            }}
+            className="relative hidden items-center gap-1 lg:flex"
+          >
             {NAV_LINKS.map((link) => {
               const isActive = activeId === link.href;
+              const isHighlighted = targetHref === link.href;
               return (
                 <li key={link.href}>
                   <a
+                    ref={(el) => {
+                      linkRefs.current[link.href] = el;
+                    }}
                     href={link.href}
                     aria-current={isActive ? "location" : undefined}
-                    className={`relative inline-flex h-9 items-center px-3 font-sans text-[13.5px] font-medium transition-colors duration-fast ease-editorial ${isActive ? "text-ink" : "text-ink-secondary hover:text-ink"
-                      }`}
+                    onMouseEnter={() => setHoveredHref(link.href)}
+                    onFocus={() => setHoveredHref(link.href)}
+                    className={`relative inline-flex h-9 items-center px-3 font-sans text-[13.5px] font-medium transition-colors duration-fast ease-editorial ${
+                      isHighlighted
+                        ? "text-ink"
+                        : "text-ink-secondary hover:text-ink"
+                    }`}
                   >
                     <span>{link.label}</span>
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inset-x-3 bottom-1 h-[1.5px] origin-left rounded-full bg-accent transition-[transform,opacity] duration-base ease-editorial ${isActive ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
-                        }`}
-                    />
                   </a>
                 </li>
               );
             })}
+
+            <span
+              aria-hidden="true"
+              style={{
+                width: `${indicator.width}px`,
+                transform: `translate3d(${indicator.left}px, 0, 0)`,
+                opacity: indicator.visible ? 1 : 0,
+              }}
+              className={`pointer-events-none absolute bottom-1 left-0 h-[1.5px] rounded-full bg-accent will-change-transform ${
+                motionEnabled
+                  ? indicator.animatePos
+                    ? "transition-[transform,width,opacity] duration-300 ease-editorial"
+                    : "transition-opacity duration-200 ease-editorial"
+                  : ""
+              }`}
+            />
           </ul>
 
           {/* Right Controls: Theme + Motion Icons + Primary CTA */}

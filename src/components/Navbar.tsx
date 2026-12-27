@@ -132,9 +132,8 @@ export function Navbar() {
                     <span>{link.label}</span>
                     <span
                       aria-hidden="true"
-                      className={`absolute inset-x-3 bottom-1 h-[1.5px] origin-left rounded-full bg-accent transition-[transform,opacity] duration-base ease-editorial ${
-                        isActive ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
-                      }`}
+                      className={`absolute inset-x-3 bottom-1 h-[1.5px] origin-left rounded-full bg-accent transition-[transform,opacity] duration-base ease-editorial ${isActive ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
+                        }`}
                     />
                   </a>
                 </li>

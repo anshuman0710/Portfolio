@@ -179,26 +179,40 @@ export default function TechNetwork3D({
   const isLight = theme === "light";
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const [inView, setInView] = useState(false);
+  const [tabVisible, setTabVisible] = useState(true);
 
   useEffect(() => {
+    const onVisibility = () => {
+      setTabVisible(document.visibilityState === "visible");
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     const el = wrapperRef.current;
     if (!el || typeof IntersectionObserver === "undefined") {
       setInView(true);
-      return;
+      return () => document.removeEventListener("visibilitychange", onVisibility);
     }
     const observer = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
       { rootMargin: "120px 0px", threshold: 0.01 }
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      observer.disconnect();
+    };
   }, []);
 
   return (
     <SceneErrorBoundary>
-      <div ref={wrapperRef} className="h-full w-full">
+      <div
+        ref={wrapperRef}
+        role="region"
+        aria-label="Interactive technology network"
+        className="h-full w-full"
+      >
         <Canvas
-          frameloop={inView && motionEnabled ? "always" : "demand"}
+          frameloop={inView && tabVisible && motionEnabled ? "always" : "demand"}
           dpr={[1, 1.5]}
           performance={{ min: 0.5 }}
           camera={{ position: [0, 0, 6.4], fov: 42 }}

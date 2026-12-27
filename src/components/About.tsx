@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { DISCIPLINES, SITE_CONFIG } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
 
@@ -29,7 +29,7 @@ export function About() {
       <div className="ds-container">
         <div className="ds-grid-split">
           {/* Left Column: Eyebrow & Identity Metadata */}
-          <motion.div {...reveal(0)} className="lg:col-span-4">
+          <m.div {...reveal(0)} className="lg:col-span-4">
             <p className="ds-eyebrow">01 / About</p>
             <dl className="mt-6 space-y-3 border-t border-hairline pt-5 font-mono text-xs">
               <div className="flex items-baseline justify-between gap-4">
@@ -45,31 +45,31 @@ export function About() {
                 <dd className="text-ink">{SITE_CONFIG.location}</dd>
               </div>
             </dl>
-          </motion.div>
+          </m.div>
 
           {/* Right Column: Clear Editorial Statement (said once, no duplication) */}
           <div className="lg:col-span-8">
-            <motion.h2
+            <m.h2
               id="about-heading"
               {...reveal(0.05)}
               className="ds-heading max-w-[18ch]"
             >
               Building backend systems and AI tools that stay dependable under load
-            </motion.h2>
+            </m.h2>
 
-            <motion.p
+            <m.p
               {...reveal(0.1)}
               className="mt-6 max-w-reading font-sans text-body-lg text-ink-secondary"
             >
               {SITE_CONFIG.bio}
-            </motion.p>
+            </m.p>
           </div>
         </div>
 
         {/* Three Disciplines Row */}
         <div className="mt-16 grid grid-cols-1 border-t border-hairline md:grid-cols-3">
           {DISCIPLINES.map((item, idx) => (
-            <motion.div
+            <m.div
               key={item.index}
               {...reveal(0.06 * idx)}
               className={`flex flex-col justify-between py-8 md:px-6 ${
@@ -85,7 +85,7 @@ export function About() {
               <p className="mt-3 font-sans text-body text-ink-secondary">
                 {item.description}
               </p>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </div>

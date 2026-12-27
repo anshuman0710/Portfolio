@@ -1,7 +1,14 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { MotionConfig } from "framer-motion";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { domAnimation, LazyMotion, MotionConfig } from "framer-motion";
 
 interface MotionContextValue {
   motionEnabled: boolean;
@@ -36,13 +43,23 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     );
   }, [motionEnabled]);
 
-  const toggleMotion = () => setMotionEnabled((prev) => !prev);
+  const toggleMotion = useCallback(
+    () => setMotionEnabled((prev) => !prev),
+    []
+  );
+
+  const value = useMemo(
+    () => ({ motionEnabled, toggleMotion }),
+    [motionEnabled, toggleMotion]
+  );
 
   return (
-    <MotionContext.Provider value={{ motionEnabled, toggleMotion }}>
-      <MotionConfig reducedMotion={motionEnabled ? "user" : "always"}>
-        {children}
-      </MotionConfig>
+    <MotionContext.Provider value={value}>
+      <LazyMotion features={domAnimation} strict>
+        <MotionConfig reducedMotion={motionEnabled ? "user" : "always"}>
+          {children}
+        </MotionConfig>
+      </LazyMotion>
     </MotionContext.Provider>
   );
 }

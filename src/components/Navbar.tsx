@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import {
   Activity,
   ArrowUpRight,
@@ -103,11 +103,10 @@ export function Navbar() {
       <header className="fixed inset-x-0 top-0 z-40 px-4 pt-4 sm:px-6">
         <nav
           aria-label="Primary navigation"
-          className={`mx-auto flex h-14 w-full max-w-editorial items-center justify-between gap-4 rounded-card px-4 transition-[background-color,border-color,box-shadow] duration-base ease-editorial sm:px-5 ${
-            scrolled
-              ? "editorial-nav"
-              : "border border-transparent bg-canvas/70 backdrop-blur-sm"
-          }`}
+          className={`mx-auto flex h-14 w-full max-w-editorial items-center justify-between gap-4 rounded-card px-4 transition-[background-color,border-color,box-shadow] duration-base ease-editorial sm:px-5 ${scrolled
+            ? "editorial-nav"
+            : "border border-transparent bg-canvas/70 backdrop-blur-sm"
+            }`}
         >
           {/* Wordmark */}
           <a
@@ -127,18 +126,16 @@ export function Navbar() {
                   <a
                     href={link.href}
                     aria-current={isActive ? "location" : undefined}
-                    className={`relative inline-flex h-9 items-center px-3 font-sans text-[13.5px] font-medium transition-colors duration-fast ease-editorial ${
-                      isActive ? "text-ink" : "text-ink-secondary hover:text-ink"
-                    }`}
+                    className={`relative inline-flex h-9 items-center px-3 font-sans text-[13.5px] font-medium transition-colors duration-fast ease-editorial ${isActive ? "text-ink" : "text-ink-secondary hover:text-ink"
+                      }`}
                   >
                     <span>{link.label}</span>
-                    {isActive && (
-                      <motion.span
-                        layoutId="navActiveUnderline"
-                        transition={{ duration: 0.24, ease: EASE }}
-                        className="absolute inset-x-3 bottom-1 h-[1.5px] rounded-full bg-accent"
-                      />
-                    )}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-x-3 bottom-1 h-[1.5px] origin-left rounded-full bg-accent transition-[transform,opacity] duration-base ease-editorial ${
+                        isActive ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
+                      }`}
+                    />
                   </a>
                 </li>
               );
@@ -156,7 +153,7 @@ export function Navbar() {
               className="flex h-9 w-9 items-center justify-center rounded-control border border-hairline bg-surface text-ink-secondary transition-colors duration-fast ease-editorial hover:border-hairline-strong hover:text-accent"
             >
               <AnimatePresence mode="wait" initial={false}>
-                <motion.span
+                <m.span
                   key={theme}
                   initial={motionEnabled ? { rotate: -60, opacity: 0, scale: 0.8 } : false}
                   animate={{ rotate: 0, opacity: 1, scale: 1 }}
@@ -169,7 +166,7 @@ export function Navbar() {
                   ) : (
                     <Moon className="h-4 w-4" strokeWidth={1.6} />
                   )}
-                </motion.span>
+                </m.span>
               </AnimatePresence>
             </button>
 
@@ -180,11 +177,10 @@ export function Navbar() {
               aria-pressed={motionEnabled}
               title={motionEnabled ? "Reduce motion" : "Enable motion"}
               aria-label={motionEnabled ? "Reduce motion" : "Enable motion"}
-              className={`hidden h-9 w-9 items-center justify-center rounded-control border transition-colors duration-fast ease-editorial sm:flex ${
-                motionEnabled
-                  ? "border-hairline bg-surface text-accent hover:border-hairline-strong"
-                  : "border-hairline bg-surface text-ink-muted hover:border-hairline-strong hover:text-ink"
-              }`}
+              className={`hidden h-9 w-9 items-center justify-center rounded-control border transition-colors duration-fast ease-editorial sm:flex ${motionEnabled
+                ? "border-hairline bg-surface text-accent hover:border-hairline-strong"
+                : "border-hairline bg-surface text-ink-muted hover:border-hairline-strong hover:text-ink"
+                }`}
             >
               {motionEnabled ? (
                 <Activity className="h-4 w-4" strokeWidth={1.6} />
@@ -221,7 +217,7 @@ export function Navbar() {
       {/* Accessible Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
+          <m.div
             id="mobile-nav-drawer"
             role="dialog"
             aria-modal="true"
@@ -258,7 +254,7 @@ export function Navbar() {
               {NAV_LINKS.map((link, idx) => {
                 const isActive = activeId === link.href;
                 return (
-                  <motion.li
+                  <m.li
                     key={link.href}
                     initial={motionEnabled ? { opacity: 0, y: 10 } : false}
                     animate={{ opacity: 1, y: 0 }}
@@ -272,9 +268,8 @@ export function Navbar() {
                       href={link.href}
                       onClick={closeMobile}
                       aria-current={isActive ? "location" : undefined}
-                      className={`flex items-baseline justify-between py-4 transition-colors duration-fast ease-editorial ${
-                        isActive ? "text-accent" : "text-ink hover:text-accent"
-                      }`}
+                      className={`flex items-baseline justify-between py-4 transition-colors duration-fast ease-editorial ${isActive ? "text-accent" : "text-ink hover:text-accent"
+                        }`}
                     >
                       <span className="font-serif text-3xl font-normal tracking-[-0.02em]">
                         {link.label}
@@ -283,7 +278,7 @@ export function Navbar() {
                         {String(idx + 1).padStart(2, "0")}
                       </span>
                     </a>
-                  </motion.li>
+                  </m.li>
                 );
               })}
             </ul>
@@ -330,7 +325,7 @@ export function Navbar() {
                 <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
               </a>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </>

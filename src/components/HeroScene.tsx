@@ -89,7 +89,7 @@ function LiquidSculpture({
       <group scale={1.12} position={[0, 0.05, -0.6]}>
         {/* Primary liquid chrome twisted torus knot (optimized tessellation) */}
         <mesh ref={meshRef} castShadow receiveShadow>
-          <torusKnotGeometry args={[1.65, 0.34, 128, 22, 2, 3]} />
+          <torusKnotGeometry args={[1.65, 0.34, 96, 18, 2, 3]} />
           <meshPhysicalMaterial
             color={isLight ? "#DCE6F2" : "#202022"}
             metalness={isLight ? 0.65 : 0.96}
@@ -104,7 +104,7 @@ function LiquidSculpture({
 
         {/* Razor-thin accent orbital ring */}
         <mesh ref={ringRef} rotation={[1.1, 0.3, 0]}>
-          <torusGeometry args={[2.65, 0.012, 16, 128]} />
+          <torusGeometry args={[2.65, 0.012, 12, 96]} />
           <meshStandardMaterial
             color={isLight ? "#1D4ED8" : "#D98564"}
             metalness={0.85}
@@ -188,12 +188,18 @@ export default function HeroScene({
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const pointer = useRef({ x: 0, y: 0 });
   const scrollRef = useRef(0);
-  const [particleCount, setParticleCount] = useState(180);
+  const [particleCount, setParticleCount] = useState(140);
   const [inView, setInView] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
 
   useEffect(() => {
     const isMobile = window.innerWidth < 768;
-    setParticleCount(isMobile ? 70 : 180);
+    setParticleCount(isMobile ? 60 : 140);
+
+    const onVisibility = () => {
+      setTabVisible(document.visibilityState === "visible");
+    };
+    document.addEventListener("visibilitychange", onVisibility);
 
     // Pause WebGL render loop automatically when Hero scrolls off-screen
     const el = wrapperRef.current;
@@ -221,6 +227,7 @@ export default function HeroScene({
     window.addEventListener("mousemove", onMove, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
       observer?.disconnect();
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("scroll", onScroll);
@@ -235,7 +242,7 @@ export default function HeroScene({
         aria-hidden="true"
       >
         <Canvas
-          frameloop={inView && motionEnabled ? "always" : "demand"}
+          frameloop={inView && tabVisible && motionEnabled ? "always" : "demand"}
           dpr={[1, 1.5]}
           performance={{ min: 0.5 }}
           camera={{ position: [0, 0, 6.2], fov: 42 }}
@@ -264,7 +271,7 @@ export default function HeroScene({
           />
 
           {/* Procedural studio lightformers - zero external HDR fetch */}
-          <Environment resolution={256} frames={1}>
+          <Environment resolution={128} frames={1}>
             <Lightformer
               form="ring"
               intensity={2.2}

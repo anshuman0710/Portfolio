@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { EXPERIENCE_ITEMS } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
 
@@ -31,7 +31,7 @@ export function Experience() {
 
           <div className="space-y-6 lg:col-span-8">
             {EXPERIENCE_ITEMS.map((entry, idx) => (
-              <motion.article
+              <m.article
                 key={entry.id}
                 initial={motionEnabled ? { opacity: 0, y: 12 } : false}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -79,7 +79,7 @@ export function Experience() {
                     </span>
                   ))}
                 </div>
-              </motion.article>
+              </m.article>
             ))}
           </div>
         </div>

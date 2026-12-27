@@ -1,6 +1,14 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 
 export type ThemeMode = "dark" | "light";
@@ -61,7 +69,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const toggleTheme = useCallback(
     (origin?: { x: number; y: number }) => {
       const root = document.documentElement;
-      const next: ThemeMode = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      const next: ThemeMode =
+        root.getAttribute("data-theme") === "light" ? "dark" : "light";
       const motionOn = root.getAttribute("data-motion") !== "off";
       const prefersReduced = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
@@ -69,8 +78,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
       const doc = document as DocWithViewTransition;
 
-      // Smooth radial ink-spread transition expanding from the toggle button
-      if (motionOn && !prefersReduced && typeof doc.startViewTransition === "function") {
+      if (
+        motionOn &&
+        !prefersReduced &&
+        typeof doc.startViewTransition === "function"
+      ) {
         const x = origin?.x ?? window.innerWidth * 0.82;
         const y = origin?.y ?? 42;
         const maxRadius = Math.hypot(
@@ -99,9 +111,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     [applyTheme]
   );
 
+  const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);
+
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
   );
 }

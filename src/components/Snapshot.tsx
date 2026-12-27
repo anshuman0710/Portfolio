@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { m, useInView } from "framer-motion";
 import { ENGINEERING_SNAPSHOT, StatItem } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
 
@@ -64,7 +64,7 @@ export function Snapshot() {
       <div className="ds-container">
         <div className="grid grid-cols-2 md:grid-cols-4">
           {ENGINEERING_SNAPSHOT.map((stat, idx) => (
-            <motion.div
+            <m.div
               key={stat.label}
               initial={motionEnabled ? { opacity: 0, y: 10 } : false}
               whileInView={{ opacity: 1, y: 0 }}
@@ -86,7 +86,7 @@ export function Snapshot() {
               <p className="mt-3 font-sans text-caption text-ink-secondary">
                 {stat.label}
               </p>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </div>

@@ -22,7 +22,7 @@ export default function Home() {
         <SmoothScroll />
         <Navbar />
 
-        <main className="relative min-h-screen w-full bg-canvas text-ink">
+        <main id="main-content" className="relative min-h-screen w-full bg-canvas text-ink">
           <Hero />
           <About />
           <Snapshot />

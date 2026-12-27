@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
+import { AnimatePresence, m } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
 import { PROJECTS, ProjectCaseStudy } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
@@ -36,7 +37,7 @@ function ProjectRow({ project, onSelect, reversed = false }: ProjectRowProps) {
   const { motionEnabled } = useMotionPreference();
 
   return (
-    <motion.article
+    <m.article
       initial={motionEnabled ? { opacity: 0, y: 14 } : false}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.16 }}
@@ -52,23 +53,27 @@ function ProjectRow({ project, onSelect, reversed = false }: ProjectRowProps) {
           className="ds-card block w-full overflow-hidden p-2 text-left"
         >
           <div className="ds-media-frame relative aspect-[16/10] w-full">
-            <img
-              src={project.image}
-              alt={`${project.title} - ${project.headline}`}
-              loading="lazy"
-              className={`h-full w-full object-cover transition-transform duration-base ease-editorial group-hover:scale-[1.02] ${
-                project.id === "cinemind" ? "object-center" : "object-top"
-              }`}
-            />
+            {project.image && (
+              <Image
+                src={project.image}
+                alt={`${project.title} - ${project.headline}`}
+                fill
+                loading="lazy"
+                quality={82}
+                sizes="(max-width: 640px) 92vw, (max-width: 1024px) 90vw, 56vw"
+                className={`object-cover transition-transform duration-base ease-editorial group-hover:scale-[1.02] ${
+                  project.id === "cinemind" ? "object-center" : "object-top"
+                }`}
+              />
+            )}
           </div>
         </button>
       </div>
 
       {/* Editorial Copy */}
       <div
-        className={`flex flex-col ${
-          reversed ? "lg:order-1 lg:col-span-5" : "lg:col-span-5"
-        }`}
+        className={`flex flex-col ${reversed ? "lg:order-1 lg:col-span-5" : "lg:col-span-5"
+          }`}
       >
         <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-accent">
           <span className="tabular-nums">{project.index}</span>
@@ -132,7 +137,7 @@ function ProjectRow({ project, onSelect, reversed = false }: ProjectRowProps) {
           </button>
         </div>
       </div>
-    </motion.article>
+    </m.article>
   );
 }
 
@@ -231,7 +236,7 @@ export function Projects() {
       {/* Accessible Case Study Modal */}
       <AnimatePresence>
         {selected && (
-          <motion.div
+          <m.div
             key="case-study-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -240,7 +245,7 @@ export function Projects() {
             onClick={handleClose}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm sm:p-6"
           >
-            <motion.div
+            <m.div
               ref={modalRef}
               key="case-study-panel"
               role="dialog"
@@ -284,14 +289,19 @@ export function Projects() {
                 </p>
 
                 {/* Embedded Screenshot / Artwork */}
-                <div className="ds-media-frame mt-6 aspect-[16/10] w-full">
-                  <img
-                    src={selected.image}
-                    alt={`${selected.title} - ${selected.headline}`}
-                    className={`h-full w-full object-cover ${
-                      selected.id === "cinemind" ? "object-center" : "object-top"
-                    }`}
-                  />
+                <div className="ds-media-frame relative mt-6 aspect-[16/10] w-full">
+                  {selected.image && (
+                    <Image
+                      src={selected.image}
+                      alt={`${selected.title} - ${selected.headline}`}
+                      fill
+                      quality={82}
+                      sizes="(max-width: 640px) 92vw, 860px"
+                      className={`object-cover ${
+                        selected.id === "cinemind" ? "object-center" : "object-top"
+                      }`}
+                    />
+                  )}
                 </div>
 
                 {/* Problem / Approach */}
@@ -377,8 +387,8 @@ export function Projects() {
                   </a>
                 </div>
               </div>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
     </section>

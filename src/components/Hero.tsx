@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { motion } from "framer-motion";
+import Image from "next/image";
+import { m } from "framer-motion";
 import { ArrowDown, ArrowUpRight, Mail } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
@@ -55,18 +56,78 @@ export function Hero() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const { motionEnabled } = useMotionPreference();
   const { theme } = useTheme();
+  const [mountScene, setMountScene] = useState(false);
+
+  // Defer WebGL initialization until after initial paint & idle so it never blocks LCP or TBT
+  useEffect(() => {
+    if (!motionEnabled) return;
+
+    let triggered = false;
+    let idleId: number | null = null;
+    let timerId: number | null = null;
+
+    const trigger = () => {
+      if (triggered) return;
+      triggered = true;
+      setMountScene(true);
+      window.removeEventListener("pointermove", trigger);
+      window.removeEventListener("scroll", trigger);
+      window.removeEventListener("touchstart", trigger);
+    };
+
+    const scheduleIdle = () => {
+      const win = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (typeof win.requestIdleCallback === "function") {
+        idleId = win.requestIdleCallback(trigger, { timeout: 2800 });
+      } else {
+        timerId = window.setTimeout(trigger, 1400);
+      }
+    };
+
+    window.addEventListener("pointermove", trigger, { passive: true, once: true });
+    window.addEventListener("scroll", trigger, { passive: true, once: true });
+    window.addEventListener("touchstart", trigger, { passive: true, once: true });
+
+    if (document.readyState === "complete") {
+      timerId = window.setTimeout(scheduleIdle, 1800);
+    } else {
+      window.addEventListener(
+        "load",
+        () => {
+          timerId = window.setTimeout(scheduleIdle, 1800);
+        },
+        { once: true }
+      );
+    }
+
+    return () => {
+      window.removeEventListener("pointermove", trigger);
+      window.removeEventListener("scroll", trigger);
+      window.removeEventListener("touchstart", trigger);
+      if (timerId !== null) window.clearTimeout(timerId);
+      const win = window as Window & {
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (idleId !== null && typeof win.cancelIdleCallback === "function") {
+        win.cancelIdleCallback(idleId);
+      }
+    };
+  }, [motionEnabled]);
 
   const enter = (delay: number) =>
     motionEnabled
       ? {
           initial: { opacity: 0, y: 12 },
           animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.48, delay, ease: EASE },
+          transition: { duration: 0.45, delay, ease: EASE },
         }
       : {
-          initial: { opacity: 1, y: 0 },
-          animate: { opacity: 1, y: 0 },
-        };
+        initial: { opacity: 1, y: 0 },
+        animate: { opacity: 1, y: 0 },
+      };
 
   return (
     <section
@@ -75,12 +136,14 @@ export function Hero() {
       aria-label="Anshuman Mishra - Software Engineer"
       className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-canvas pt-24 sm:pt-28"
     >
-      {/* Subtle interactive 3D sculpture anchored softly in the background */}
+      {/* Subtle interactive 3D sculpture deferred until after paint/idle */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 opacity-50"
+        className={`pointer-events-none absolute inset-0 z-0 transition-opacity duration-700 ${
+          mountScene ? "opacity-50" : "opacity-0"
+        }`}
       >
-        <HeroScene motionEnabled={motionEnabled} theme={theme} />
+        {mountScene && <HeroScene motionEnabled={motionEnabled} theme={theme} />}
       </div>
 
       {/* Gentle surface readability mask keeping typography calm over the 3D scene */}
@@ -95,7 +158,7 @@ export function Hero() {
           {/* Left Column: Primary Identity, Capabilities & Actions */}
           <div className="flex flex-col items-start lg:col-span-7">
             {/* Calm availability status (static dot, semantic positive token) */}
-            <motion.div
+            <m.div
               {...enter(0.04)}
               className="inline-flex items-center gap-2 rounded-tag border border-hairline bg-surface px-3 py-1.5"
             >
@@ -106,36 +169,30 @@ export function Hero() {
               <span className="font-mono text-xs text-ink-secondary">
                 Open to software engineering opportunities
               </span>
-            </motion.div>
+            </m.div>
 
-            {/* Primary Focus: Name */}
-            <motion.h1
-              {...enter(0.1)}
-              className="mt-6 font-serif text-[clamp(3.25rem,7.2vw,6rem)] font-normal leading-[0.98] tracking-[-0.03em] text-ink"
-            >
+            {/* Primary Focus: Name - always painted immediately for fast LCP */}
+            <h1 className="mt-6 font-serif text-[clamp(3.25rem,7.2vw,6rem)] font-normal leading-[0.98] tracking-[-0.03em] text-ink">
               {SITE_CONFIG.firstName} {SITE_CONFIG.lastName}
-            </motion.h1>
+            </h1>
 
             {/* Sophisticated Software Engineer Lead */}
-            <motion.p
-              {...enter(0.16)}
-              className="mt-5 max-w-[36rem] font-sans text-lg font-normal leading-[1.5] text-ink-secondary sm:text-xl"
-            >
+            <p className="mt-5 max-w-[36rem] font-sans text-lg font-normal leading-[1.5] text-ink-secondary sm:text-xl">
               Software engineer designing dependable backend systems, full-stack
               products, and Generative AI workflows
-            </motion.p>
+            </p>
 
             {/* Quiet Real-Monospace Discipline Line */}
-            <motion.p
-              {...enter(0.2)}
+            <m.p
+              {...enter(0.12)}
               className="mt-4 font-mono text-xs leading-relaxed text-ink-muted"
             >
               Backend engineering · Full-stack development · Generative AI
-            </motion.p>
+            </m.p>
 
             {/* Primary & Secondary Actions */}
-            <motion.div
-              {...enter(0.26)}
+            <m.div
+              {...enter(0.18)}
               className="mt-8 flex flex-wrap items-center gap-3"
             >
               <a href="#work" className="ds-btn-primary">
@@ -152,11 +209,11 @@ export function Hero() {
                 <span>Resume</span>
                 <ArrowUpRight className="h-4 w-4" strokeWidth={1.6} />
               </a>
-            </motion.div>
+            </m.div>
 
             {/* Quiet Direct Social Links Row */}
-            <motion.div
-              {...enter(0.32)}
+            <m.div
+              {...enter(0.24)}
               className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-hairline pt-6"
             >
               <a
@@ -189,31 +246,32 @@ export function Hero() {
                 <Mail className="h-4 w-4" strokeWidth={1.6} />
                 <span>Email</span>
               </a>
-            </motion.div>
+            </m.div>
           </div>
 
           {/* Right Column: Clean Editorial Portrait Composition */}
-          <motion.div
-            initial={motionEnabled ? { opacity: 0, y: 16, scale: 0.985 } : false}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.56, delay: 0.14, ease: EASE }}
-            className="mx-auto w-full max-w-[440px] lg:col-span-5 lg:ml-auto lg:mr-0 lg:max-w-[460px]"
-          >
+          <div className="mx-auto w-full max-w-[440px] lg:col-span-5 lg:ml-auto lg:mr-0 lg:max-w-[460px]">
             <div className="hero-portrait-stage relative rounded-panel border border-hairline bg-surface p-2.5 shadow-[var(--shadow-card-hover)]">
               <div className="relative aspect-[4/4.3] w-full overflow-hidden rounded-media bg-canvas-subtle">
-                <img
+                <Image
                   src={SITE_CONFIG.portraitSrc}
                   alt={SITE_CONFIG.portraitAlt}
+                  fill
+                  preload
                   fetchPriority="high"
-                  decoding="async"
-                  className="hero-img-dark h-full w-full object-cover object-[50%_18%] transition-opacity duration-500"
+                  quality={82}
+                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 440px, 460px"
+                  className="hero-img-dark object-cover object-[50%_18%] transition-opacity duration-500"
                 />
-                <img
+                <Image
                   src={SITE_CONFIG.portraitLightSrc}
-                  alt={SITE_CONFIG.portraitAlt}
-                  fetchPriority="low"
-                  decoding="async"
-                  className="hero-img-light absolute inset-0 h-full w-full object-cover object-[50%_18%] opacity-0 transition-opacity duration-500"
+                  alt=""
+                  aria-hidden="true"
+                  fill
+                  loading={theme === "light" ? "eager" : "lazy"}
+                  quality={82}
+                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 440px, 460px"
+                  className="hero-img-light object-cover object-[50%_18%] opacity-0 transition-opacity duration-500"
                 />
               </div>
 
@@ -223,13 +281,13 @@ export function Hero() {
                 <span className="text-ink-secondary">NIT Jalandhar</span>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
 
       {/* Bottom Hairline Metadata Strip */}
-      <motion.div
-        {...enter(0.38)}
+      <m.div
+        {...enter(0.3)}
         className="ds-container relative z-10 border-t border-hairline py-5"
       >
         <div className="flex flex-col items-start justify-between gap-2 font-mono text-xs text-ink-muted sm:flex-row sm:items-center">
@@ -242,7 +300,7 @@ export function Hero() {
             <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.6} />
           </a>
         </div>
-      </motion.div>
+      </m.div>
     </section>
   );
 }

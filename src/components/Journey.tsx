@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { JOURNEY_TIMELINE } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
 
@@ -37,7 +37,7 @@ export function Journey() {
             />
 
             {JOURNEY_TIMELINE.map((entry, idx) => (
-              <motion.li
+              <m.li
                 key={entry.year}
                 initial={motionEnabled ? { opacity: 0, y: 10 } : false}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -65,7 +65,7 @@ export function Journey() {
                     {entry.description}
                   </p>
                 </div>
-              </motion.li>
+              </m.li>
             ))}
           </ol>
         </div>

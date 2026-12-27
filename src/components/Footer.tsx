@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -139,7 +139,7 @@ export function Footer() {
         {/* Two-column Contact layout */}
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left Column */}
-          <motion.div
+          <m.div
             initial={motionEnabled ? { opacity: 0, y: 12 } : false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
@@ -245,10 +245,10 @@ export function Footer() {
                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
               </a>
             </div>
-          </motion.div>
+          </m.div>
 
           {/* Right Column: Send a Note Form Card */}
-          <motion.div
+          <m.div
             initial={motionEnabled ? { opacity: 0, y: 14 } : false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
@@ -351,7 +351,7 @@ export function Footer() {
                 </p>
               )}
             </form>
-          </motion.div>
+          </m.div>
         </div>
 
         {/* Concise Footer Metadata */}

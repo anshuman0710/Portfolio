@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { GraduationCap } from "lucide-react";
 import { EDUCATION } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
@@ -28,7 +28,7 @@ export function Education() {
           <p className="ds-meta">{EDUCATION.period}</p>
         </div>
 
-        <motion.div
+        <m.div
           initial={motionEnabled ? { opacity: 0, y: 12 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
@@ -82,7 +82,7 @@ export function Education() {
               </p>
             </div>
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );

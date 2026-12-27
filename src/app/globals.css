@@ -810,7 +810,42 @@ button:active:not(:disabled) {
   transform: scale(0.98);
 }
 
+/* Pure CSS non-blocking top arrival loader (zero JS timers or React re-renders) */
+.page-loader-bar {
+  transform: scaleX(0);
+  animation: page-loader-sweep 0.72s var(--ease-editorial) forwards;
+}
+
+.page-loader-rail {
+  animation: page-loader-fade 0.32s ease-out 0.78s forwards;
+}
+
+@keyframes page-loader-sweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes page-loader-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+html[data-motion="off"] .page-loader-rail {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .page-loader-rail {
+    display: none;
+  }
 
   ::view-transition-new(root),
   ::view-transition-old(root) {

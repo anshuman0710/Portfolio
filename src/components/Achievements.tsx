@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { ACHIEVEMENTS } from "@/lib/data";
 import { useMotionPreference } from "@/components/MotionProvider";
 
@@ -30,7 +30,7 @@ export function Achievements() {
 
           <div className="border-t border-hairline lg:col-span-8">
             {ACHIEVEMENTS.map((item, idx) => (
-              <motion.div
+              <m.div
                 key={item.index}
                 initial={motionEnabled ? { opacity: 0, y: 10 } : false}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -52,7 +52,7 @@ export function Achievements() {
                 <p className="col-span-12 font-sans text-body text-ink-secondary sm:col-span-7 sm:pl-4">
                   {item.description}
                 </p>
-              </motion.div>
+              </m.div>
             ))}
           </div>
         </div>
